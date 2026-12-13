@@ -1,0 +1,487 @@
+[
+  {
+    "id": "job-1",
+    "title": "Lead Product Designer (Design Systems & Interaction)",
+    "company": "Kestrel Studio",
+    "companyLogoText": "KS",
+    "companyColor": "#122C51",
+    "location": "San Francisco, CA",
+    "workModel": "Hybrid",
+    "jobType": "Full-Time",
+    "department": "Design & Creative",
+    "experience": "Lead/Staff (6+ yrs)",
+    "salaryMin": 185000,
+    "salaryMax": 235000,
+    "equity": "0.25% - 0.50%",
+    "bonus": "$20,000 Sign-on",
+    "matchScore": 98,
+    "featured": true,
+    "postedTime": "2 hours ago",
+    "postedTimestamp": 1776140000000,
+    "verifiedHuman": true,
+    "isNew": true,
+    "skills": ["Figma", "Design Systems", "Interaction Design", "React", "Design Ops"],
+    "hiringManager": {
+      "name": "Kabilan Sundaram",
+      "title": "Founder & Head of Product",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      "quote": "We build intuitive tools for 500,000 creators. No corporate bureaucracy; your craft ships directly to real humans."
+    },
+    "description": "Kestrel Studio is searching for a Lead Product Designer to architect the core creator workflow and govern our cross-platform design tokens. You will collaborate directly with founders and engineers to craft calm, intentional software that prioritizes focus over noise.",
+    "responsibilities": [
+      "Architect and evolve our multi-platform component library in Figma and code.",
+      "Lead high-stakes user journeys from initial pencil sketches to production release.",
+      "Collaborate closely with frontend engineers who care deeply about typography and micro-interactions.",
+      "Mentor mid-level product designers with compassionate, actionable critique."
+    ],
+    "perks": [
+      "100% company-paid health, dental, and vision premiums",
+      "$4,500 annual personal growth and conference budget",
+      "Top-spec M4 Max MacBook Pro + $2,000 ergonomic home setup",
+      "4 weeks minimum mandatory annual sabbatical"
+    ]
+  },
+  {
+    "id": "job-2",
+    "title": "Senior Full-Stack Engineer (React & Distributed Go)",
+    "company": "Aether Robotics",
+    "companyLogoText": "AR",
+    "companyColor": "#215B54",
+    "location": "Remote (US / Canada)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Engineering",
+    "experience": "Senior (5+ yrs)",
+    "salaryMin": 190000,
+    "salaryMax": 245000,
+    "equity": "0.20% - 0.40%",
+    "bonus": "Annual Performance Profit-Share",
+    "matchScore": 94,
+    "featured": true,
+    "postedTime": "4 hours ago",
+    "postedTimestamp": 1776132800000,
+    "verifiedHuman": true,
+    "isNew": true,
+    "skills": ["React", "TypeScript", "Go", "WebSockets", "Distributed Systems"],
+    "hiringManager": {
+      "name": "Harish Venkat",
+      "title": "VP of Software Engineering",
+      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
+      "quote": "Our fleet interfaces manage real robotics operating in hospitals and research labs globally. Clean code matters immensely here."
+    },
+    "description": "At Aether Robotics, we build autonomous warehouse and laboratory robots. This role owns our mission-control web interface: a high-throughput, low-latency dashboard streaming real-time telemetry, robotic arm status, and path planning.",
+    "responsibilities": [
+      "Design scalable UI architectures using modern React, TypeScript, and clean state machines.",
+      "Stream high-frequency telemetry via WebSockets and gRPC microservices in Go.",
+      "Partner with roboticists and safety engineers to ensure zero-lag physical intervention controls.",
+      "Maintain unit, integration, and visual regression test suites."
+    ],
+    "perks": [
+      "Fully remote with asynchronous-first documentation culture",
+      "$600/month remote wellness and co-working stipend",
+      "Transparent salary band with zero location-based discounting",
+      "401(k) with 5% immediate company match"
+    ]
+  },
+  {
+    "id": "job-3",
+    "title": "Staff Design Systems Architect",
+    "company": "Folio Labs",
+    "companyLogoText": "FL",
+    "companyColor": "#D7A22E",
+    "location": "New York, NY",
+    "workModel": "Hybrid",
+    "jobType": "Full-Time",
+    "department": "Design & Creative",
+    "experience": "Lead/Staff (7+ yrs)",
+    "salaryMin": 210000,
+    "salaryMax": 270000,
+    "equity": "0.35% - 0.60%",
+    "bonus": "$25,000 Sign-on",
+    "matchScore": 96,
+    "featured": false,
+    "postedTime": "1 day ago",
+    "postedTimestamp": 1776053600000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Design Systems", "Figma", "TypeScript", "Accessibility (WCAG AAA)", "CSS Architecture"],
+    "hiringManager": {
+      "name": "Mahesh Raman",
+      "title": "VP of Design & Experience",
+      "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
+      "quote": "Our design tokens serve over 80 web, mobile, and desktop products. We treat design systems like mission-critical infrastructure."
+    },
+    "description": "Folio Labs powers next-generation publishing and research workspaces. As our Staff Design Systems Architect, you will sit at the intersection of design, engineering, and accessibility to build one of the most respected design systems in tech.",
+    "responsibilities": [
+      "Author comprehensive token architecture spanning colors, fluid typography, spatials, and motion curves.",
+      "Establish WCAG AAA accessibility standards across all interactive states.",
+      "Build CLI tooling and automated sync between Figma Variables and Github code repositories.",
+      "Lead cross-team workshops educating 40+ product engineers on component adoption."
+    ],
+    "perks": [
+      "SoHo office with barista bar, quiet library spaces, and rooftop garden",
+      "Unlimited PTO with a 25-day minimum expectation",
+      "Executive coaching and leadership mentoring programs"
+    ]
+  },
+  {
+    "id": "job-4",
+    "title": "AI Solutions Architect (Human-in-the-Loop LLMs)",
+    "company": "Luminary AI",
+    "companyLogoText": "LA",
+    "companyColor": "#122C51",
+    "location": "Remote (Global)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "AI & Data",
+    "experience": "Senior (4+ yrs)",
+    "salaryMin": 200000,
+    "salaryMax": 260000,
+    "equity": "0.30% - 0.55%",
+    "bonus": "Annual Performance Bonus",
+    "matchScore": 91,
+    "featured": true,
+    "postedTime": "1 day ago",
+    "postedTimestamp": 1776046400000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Python", "LLMs", "RAG Systems", "Vector Databases", "TypeScript", "FastAPI"],
+    "hiringManager": {
+      "name": "Dr. Meenakshi Sundaram",
+      "title": "Chief AI Scientist & Co-Founder",
+      "avatar": "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=200&q=80",
+      "quote": "We don't replace humans with black boxes; we build cognitive copilots that augment medical researchers and legal scholars."
+    },
+    "description": "Luminary AI creates high-integrity LLM workflows with rigorous human validation for healthcare and legal discovery. We are seeking an AI Solutions Architect to design reliable retrieval augmented generation pipelines and prompt evaluation suites.",
+    "responsibilities": [
+      "Construct enterprise RAG architectures with hybrid dense/sparse vector search and reranking.",
+      "Implement hallucination mitigation benchmarks and real-time confidence metric displays.",
+      "Collaborate with clinical domain experts to ensure AI accuracy and regulatory compliance."
+    ],
+    "perks": [
+      "Generous compute budget for personal and exploratory research",
+      "Comprehensive global healthcare coverage",
+      "Parental leave: 18 weeks fully paid for all new parents"
+    ]
+  },
+  {
+    "id": "job-5",
+    "title": "Principal Product Strategist",
+    "company": "Solaria Health",
+    "companyLogoText": "SH",
+    "companyColor": "#215B54",
+    "location": "Boston, MA",
+    "workModel": "Hybrid",
+    "jobType": "Full-Time",
+    "department": "Product",
+    "experience": "Lead/Staff (8+ yrs)",
+    "salaryMin": 220000,
+    "salaryMax": 285000,
+    "equity": "0.20% - 0.45%",
+    "bonus": "$30,000 Annual Incentive",
+    "matchScore": 89,
+    "featured": false,
+    "postedTime": "2 days ago",
+    "postedTimestamp": 1775960000000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Product Strategy", "Healthcare Technology", "User Research", "Roadmapping"],
+    "hiringManager": {
+      "name": "Dr. Saravanan Murugan",
+      "title": "Head of Product & Clinical Ops",
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80",
+      "quote": "Our technology monitors early indicators for cardiovascular care. When we build features, they directly improve human life expectancy."
+    },
+    "description": "Solaria Health transforms preventive cardiology through continuous passive sensing and physician-facing triage platforms. We are hiring a Principal Product Strategist to own our core patient diagnostic product suite.",
+    "responsibilities": [
+      "Define multi-year vision for clinical patient monitoring portals.",
+      "Synthesize clinical trials, patient interviews, and regulatory constraints into cohesive product specs.",
+      "Represent product roadmap directly to hospital board advisory councils."
+    ],
+    "perks": [
+      "State-of-the-art office on Boston Harbor",
+      "Executive health and wellness screenings included",
+      "Generous retirement matching and child-care FSA"
+    ]
+  },
+  {
+    "id": "job-6",
+    "title": "Senior Frontend Engineer (Creative 3D & WebGL)",
+    "company": "Vanguard Studio",
+    "companyLogoText": "VS",
+    "companyColor": "#D7A22E",
+    "location": "Austin, TX (or Remote)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Engineering",
+    "experience": "Senior (4+ yrs)",
+    "salaryMin": 175000,
+    "salaryMax": 225000,
+    "equity": "0.15% - 0.35%",
+    "bonus": "Quarterly Studio Dividends",
+    "matchScore": 93,
+    "featured": false,
+    "postedTime": "3 days ago",
+    "postedTimestamp": 1775873600000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Three.js", "WebGL", "TypeScript", "React", "GSAP", "Shader Programming"],
+    "hiringManager": {
+      "name": "Aravind Senthil",
+      "title": "Creative Technology Director",
+      "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=200&q=80",
+      "quote": "We believe the web should feel tactile and alive. If you love fine-tuning physics springs and custom shaders, this is your place."
+    },
+    "description": "Vanguard Studio crafts digital flagships and interactive 3D web experiences for luxury and architectural pioneers. We are seeking a creative frontend technologist with exceptional taste in spatial interactions.",
+    "responsibilities": [
+      "Develop bespoke 3D WebGL scenes, interactive particle networks, and physics simulations.",
+      "Ensure fluid 60fps performance across diverse mobile and desktop GPUs.",
+      "Bridge the gap between 3D artists in Blender and production web deployment."
+    ],
+    "perks": [
+      "Work on culturally renowned projects featured worldwide",
+      "4-day work week (Fridays reserved for personal R&D and open-source)",
+      "Equipment budget includes latest display and GPU gear"
+    ]
+  },
+  {
+    "id": "job-7",
+    "title": "Director of People & Authentic Culture",
+    "company": "Elysian Labs",
+    "companyLogoText": "EL",
+    "companyColor": "#122C51",
+    "location": "Seattle, WA",
+    "workModel": "Hybrid",
+    "jobType": "Full-Time",
+    "department": "Operations",
+    "experience": "Director (8+ yrs)",
+    "salaryMin": 205000,
+    "salaryMax": 255000,
+    "equity": "0.30% - 0.50%",
+    "bonus": "Annual Performance",
+    "matchScore": 86,
+    "featured": false,
+    "postedTime": "3 days ago",
+    "postedTimestamp": 1775870000000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["People Operations", "Transparent Compensation", "Culture Architecture", "Talent Development"],
+    "hiringManager": {
+      "name": "Ishwarya Selvam",
+      "title": "Co-Founder & CEO",
+      "avatar": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=200&q=80",
+      "quote": "We don't do buzzword corporate fluff. We treat our team like mature adults with complete salary transparency and radical empathy."
+    },
+    "description": "Elysian Labs is redefining team infrastructure for human-centered technology startups. We need an empathetic, systems-thinking People Director to steward our culture as we scale from 45 to 110 people.",
+    "responsibilities": [
+      "Administer our public salary bands and biannual transparent compensation calibrations.",
+      "Design thoughtful onboarding, mentorship, and career pathway frameworks.",
+      "Eliminate bureaucratic drag and foster psychological safety across all departments."
+    ],
+    "perks": [
+      "Annual sabbatical recharge bonus ($3,000 for travel)",
+      "Fully funded mental health and therapy access",
+      "Childcare support and flexible parental schedules"
+    ]
+  },
+  {
+    "id": "job-8",
+    "title": "Growth & Product Marketing Lead",
+    "company": "Oasis Climate",
+    "companyLogoText": "OC",
+    "companyColor": "#215B54",
+    "location": "San Francisco, CA (or Remote US)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Growth",
+    "experience": "Senior (5+ yrs)",
+    "salaryMin": 170000,
+    "salaryMax": 215000,
+    "equity": "0.25% - 0.45%",
+    "bonus": "$15,000 Target Bonus",
+    "matchScore": 88,
+    "featured": false,
+    "postedTime": "4 days ago",
+    "postedTimestamp": 1775783600000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Product Marketing", "Community Growth", "Storytelling", "Data Analytics", "Content Strategy"],
+    "hiringManager": {
+      "name": "Thirumalai Kumar",
+      "title": "Chief Commercial Officer",
+      "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80",
+      "quote": "Climate action needs clear, honest communication, not greenwashed marketing. Help us tell the genuine story of soil carbon capture."
+    },
+    "description": "Oasis Climate builds satellite and IoT measurement systems for verifiable carbon sequestration in agriculture. We are seeking an articulate Growth & Product Marketing Lead to engage enterprise sustainability buyers and agrarian cooperatives.",
+    "responsibilities": [
+      "Translate complex geospatial soil science into compelling product narratives.",
+      "Build educational content hubs and customer case studies.",
+      "Drive organic customer acquisition through developer and scientific communities."
+    ],
+    "perks": [
+      "Direct contribution to planetary climate solutions",
+      "Equity in high-impact climate tech startup",
+      "Annual field trips to partner sustainable farms across the Americas"
+    ]
+  },
+  {
+    "id": "job-9",
+    "title": "Senior Infrastructure & Cloud Reliability Engineer",
+    "company": "Supabase Systems",
+    "companyLogoText": "SB",
+    "companyColor": "#3E82F7",
+    "location": "Remote (Global)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Engineering",
+    "experience": "Senior (5+ yrs)",
+    "salaryMin": 195000,
+    "salaryMax": 250000,
+    "equity": "0.25% - 0.50%",
+    "bonus": "Annual Performance",
+    "matchScore": 95,
+    "featured": true,
+    "postedTime": "5 hours ago",
+    "postedTimestamp": 1776129200000,
+    "verifiedHuman": true,
+    "isNew": true,
+    "skills": ["PostgreSQL", "Kubernetes", "Rust", "Go", "Distributed Systems", "Terraform"],
+    "hiringManager": {
+      "name": "Dinesh Chandran",
+      "title": "Head of Platform Infrastructure",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      "quote": "We maintain 99.999% availability for 400,000 developers worldwide. Clean infrastructure automation is our religion."
+    },
+    "description": "Supabase provides the open source developer platform that scales from weekend hackathons to Fortune 500 enterprises. We are looking for a Senior Infrastructure Engineer to scale our managed PostgreSQL clusters and multi-region failover automation.",
+    "responsibilities": [
+      "Architect multi-cloud Kubernetes clusters with sub-second failover orchestration.",
+      "Optimize Linux kernel parameters and storage I/O profiles for high-concurrency database workloads.",
+      "Participate in a balanced, empathetic on-call rotation with thorough blameless post-mortems."
+    ],
+    "perks": [
+      "Work from anywhere in the world on your schedule",
+      "$5,000 home office hardware budget refreshed every 2 years",
+      "Full health coverage and company-sponsored open source contributions"
+    ]
+  },
+  {
+    "id": "job-10",
+    "title": "Senior Product Manager, Core Collaboration",
+    "company": "Linear Software",
+    "companyLogoText": "LN",
+    "companyColor": "#5E6AD2",
+    "location": "San Francisco, CA (or Remote)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Product",
+    "experience": "Senior (6+ yrs)",
+    "salaryMin": 200000,
+    "salaryMax": 260000,
+    "equity": "0.30% - 0.55%",
+    "bonus": "Equity Refreshers",
+    "matchScore": 92,
+    "featured": true,
+    "postedTime": "6 hours ago",
+    "postedTimestamp": 1776125600000,
+    "verifiedHuman": true,
+    "isNew": true,
+    "skills": ["Product Strategy", "User Experience", "Systems Architecture", "Issue Tracking", "Figma"],
+    "hiringManager": {
+      "name": "Karthikeyan Ramasamy",
+      "title": "Co-founder & Head of Product",
+      "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80",
+      "quote": "We build software that feels like an extension of your mind. We care about microseconds, delightful keyboard shortcuts, and craftsmanship."
+    },
+    "description": "Linear is the issue tracking tool trusted by the world's most demanding product teams. As Senior Product Manager for Core Collaboration, you will champion the features that help engineering teams plan, execute, and ship products with unprecedented clarity.",
+    "responsibilities": [
+      "Lead cross-functional initiatives across design, engineering, and customer insights.",
+      "Uphold Linear's ultra-high bar for speed, ergonomics, and visual restraint.",
+      "Work directly with founding designers to ship features weekly without meeting overload."
+    ],
+    "perks": [
+      "Flat hierarchy and asynchronous team culture",
+      "All-inclusive team retreats twice per year in world-class destinations",
+      "Top-tier compensation and generous equity ownership"
+    ]
+  },
+  {
+    "id": "job-11",
+    "title": "Staff Security & Privacy Architect",
+    "company": "Anthropic AI",
+    "companyLogoText": "AN",
+    "companyColor": "#D97706",
+    "location": "San Francisco, CA",
+    "workModel": "Hybrid",
+    "jobType": "Full-Time",
+    "department": "Engineering",
+    "experience": "Lead/Staff (7+ yrs)",
+    "salaryMin": 240000,
+    "salaryMax": 320000,
+    "equity": "0.35% - 0.65%",
+    "bonus": "$40,000 Sign-on",
+    "matchScore": 97,
+    "featured": true,
+    "postedTime": "8 hours ago",
+    "postedTimestamp": 1776118400000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Cloud Security", "Cryptography", "Python", "Rust", "Zero Trust", "Threat Modeling"],
+    "hiringManager": {
+      "name": "Elango Vetrivel",
+      "title": "Chief Information Security Officer",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "quote": "Frontier AI research requires unassailable data integrity and transparent guardrails. We engineer trust from the chip up."
+    },
+    "description": "Anthropic is an AI safety and research company that builds reliable, beneficial AI systems. We are looking for a Staff Security & Privacy Architect to safeguard frontier training pipelines, model weights, and enterprise customer data.",
+    "responsibilities": [
+      "Architect zero-trust security postures across petabyte-scale compute clusters.",
+      "Establish cryptographically verified storage and access boundaries for proprietary model weights.",
+      "Partner with AI safety researchers to model nation-state threat vectors and hardware isolation."
+    ],
+    "perks": [
+      "Industry-leading equity participation in frontier AI",
+      "Comprehensive medical, dental, and vision with 100% employer match",
+      "Daily gourmet organic meals and wellness amenities in our SF headquarters"
+    ]
+  },
+  {
+    "id": "job-12",
+    "title": "Lead Mobile Engineer (Swift & React Native)",
+    "company": "Stripe Payments",
+    "companyLogoText": "ST",
+    "companyColor": "#635BFF",
+    "location": "Seattle, WA (or Remote)",
+    "workModel": "Remote",
+    "jobType": "Full-Time",
+    "department": "Engineering",
+    "experience": "Lead/Staff (6+ yrs)",
+    "salaryMin": 215000,
+    "salaryMax": 275000,
+    "equity": "0.25% - 0.50%",
+    "bonus": "Semi-Annual Bonus",
+    "matchScore": 90,
+    "featured": false,
+    "postedTime": "12 hours ago",
+    "postedTimestamp": 1776104000000,
+    "verifiedHuman": true,
+    "isNew": false,
+    "skills": ["Swift", "React Native", "TypeScript", "Mobile Architecture", "Offline Sync"],
+    "hiringManager": {
+      "name": "Manoj Vignesh",
+      "title": "Engineering Director, Mobile Surface",
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80",
+      "quote": "Mobile merchants in 130 countries rely on Stripe Dashboard for their livelihood. 99.99% crash-free sessions is our baseline."
+    },
+    "description": "Stripe builds economic infrastructure for the internet. As Lead Mobile Engineer, you will shape the mobile apps used daily by millions of business owners to monitor revenue, process point-of-sale payments, and prevent fraud.",
+    "responsibilities": [
+      "Lead architecture of high-performance mobile SDKs and applications.",
+      "Implement resilient offline caching and encryption for financial records.",
+      "Mentor 6 engineers on mobile best practices, test automation, and accessibility."
+    ],
+    "perks": [
+      "Comprehensive health plans for you and dependents",
+      "$1,500 annual wellness and gym stipend",
+      "401k match up to $9,000 annually"
+    ]
+  }
+]

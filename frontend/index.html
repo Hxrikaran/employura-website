@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Employura — Job Discovery &amp; Verified Roles</title>
+  <meta name="description"
+    content="Search verified job openings with upfront salary ranges. Filter by role, location, work model, experience level, and skills.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261213">
+  <link rel="stylesheet" href="css/main.css?v=20261213">
+  <link rel="stylesheet" href="css/live-platform.css?v=20261213">
+  <script src="js/auth-guard.js?v=20261213"></script>
+</head>
+
+<body class="live-platform-body">
+
+  <a href="#main-content" class="skip-link">Skip to job listings</a>
+
+  <!-- ========================================================================
+       SITE HEADER & NAVIGATION
+       ======================================================================== -->
+  <header class="site-header" id="platform-navbar" role="banner">
+    <div class="platform-container">
+      <div class="site-nav-inner">
+        <a href="index.html" class="site-brand" aria-label="Employura Home">
+          <span class="site-brand-logo">
+            <img src="assets/favicon.svg" alt="" width="18" height="18" />
+          </span>
+          <span class="site-brand-name">Employura<span class="gold-dot">.</span></span>
+        </a>
+
+        <nav class="site-nav-desktop" aria-label="Main navigation">
+          <ul class="site-nav-list">
+            <li><a href="index.html" class="site-nav-link active" aria-current="page">Find Jobs</a></li>
+            <li><a href="company.html" class="site-nav-link">Companies</a></li>
+            <li>
+              <a href="saved.html" class="site-nav-link">
+                <span>Saved Jobs</span>
+                <span class="nav-count-badge" id="saved-count-badge" style="display:none;">0</span>
+              </a>
+            </li>
+            <li><a href="applications.html" class="site-nav-link">My Applications</a></li>
+            <li><a href="profile.html" class="site-nav-link">Profile</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions-group">
+          <div class="nav-currency-wrap desktop-only" title="Display currency">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+              </path>
+            </svg>
+            <select id="nav-location-select" class="nav-currency-select"
+              aria-label="Select country and salary display currency">
+              <option value="US">USA (USD $)</option>
+              <option value="IN">India (INR ₹)</option>
+              <option value="GB">UK (GBP £)</option>
+              <option value="AE">UAE (AED)</option>
+              <option value="CA">Canada (CAD CA$)</option>
+              <option value="AU">Australia (AUD A$)</option>
+              <option value="DE">Germany (EUR €)</option>
+              <option value="FR">France (EUR €)</option>
+              <option value="JP">Japan (JPY ¥)</option>
+              <option value="SG">Singapore (SGD S$)</option>
+              <option value="BR">Brazil (BRL R$)</option>
+            </select>
+          </div>
+
+          <div class="nav-notif-wrap">
+            <button type="button" class="btn-nav-notif" id="btn-nav-notifications"
+              aria-label="Notifications and alert preferences" aria-expanded="false"
+              aria-controls="notifications-panel">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-badge-dot" id="notifications-count-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notifications-panel" id="notifications-panel" role="region" aria-label="Notifications">
+              <div class="notif-panel-header">
+                <h2 class="notif-panel-title">Activity &amp; Alerts</h2>
+                <button type="button" class="btn-reset-text" id="btn-clear-notifications"
+                  style="display:none;">Clear</button>
+              </div>
+              <div class="notif-prefs-box">
+                <label class="filter-checkbox-row" for="pref-job-alerts">
+                  <input type="checkbox" id="pref-job-alerts" />
+                  <span>Live job alerts (session)</span>
+                </label>
+                <label class="filter-checkbox-row" for="pref-app-updates">
+                  <input type="checkbox" id="pref-app-updates" />
+                  <span>Application activity logs</span>
+                </label>
+                <p class="notif-prefs-note">Preferences are stored locally; backend push/email alerts are not connected
+                  yet.</p>
+              </div>
+              <div class="notif-feed-list" id="notifications-feed-list"></div>
+            </div>
+          </div>
+
+          <a href="/login" class="btn-nav-signin desktop-only" id="btn-nav-signin">Sign In</a>
+
+          <div class="nav-user-chip desktop-only" id="nav-user-chip" style="display:none;">
+            <a href="profile.html" class="nav-user-link" title="View candidate profile">
+              <span id="nav-user-name">Account</span>
+            </a>
+            <button type="button" class="btn-nav-signout" id="btn-nav-signout" aria-label="Sign out of your account">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Sign out</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn-nav-post desktop-only" id="btn-nav-post">Post a Role</button>
+
+          <button type="button" class="nav-mobile-toggle" id="btn-mobile-nav-toggle" aria-label="Toggle navigation menu"
+            aria-expanded="false" aria-controls="mobile-nav-panel">
+            <span class="hamburger-line line-1" aria-hidden="true"></span>
+            <span class="hamburger-line line-2" aria-hidden="true"></span>
+            <span class="hamburger-line line-3" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-nav-panel" id="mobile-nav-panel" role="region" aria-label="Mobile navigation">
+      <div class="platform-container mobile-nav-inner">
+        <ul class="mobile-nav-links">
+          <li><a href="index.html" class="mobile-nav-link active" aria-current="page"><span>Find Jobs</span></a></li>
+          <li><a href="company.html" class="mobile-nav-link"><span>Companies</span></a></li>
+          <li>
+            <a href="saved.html" class="mobile-nav-link">
+              <span>Saved Jobs</span>
+              <span class="nav-count-badge" id="mobile-saved-count-badge" style="display:none;">0</span>
+            </a>
+          </li>
+          <li><a href="applications.html" class="mobile-nav-link"><span>My Applications</span></a></li>
+          <li><a href="profile.html" class="mobile-nav-link"><span>Candidate Profile</span></a></li>
+        </ul>
+
+        <div class="mobile-location-row">
+          <label class="mobile-location-label" for="mobile-location-select">Salary Display Currency</label>
+          <select id="mobile-location-select" class="mobile-location-select"
+            aria-label="Select country and salary display currency">
+            <option value="US">USA (USD $)</option>
+            <option value="IN">India (INR ₹)</option>
+            <option value="GB">UK (GBP £)</option>
+            <option value="AE">UAE (AED)</option>
+            <option value="CA">Canada (CAD CA$)</option>
+            <option value="AU">Australia (AUD A$)</option>
+            <option value="DE">Germany (EUR €)</option>
+            <option value="FR">France (EUR €)</option>
+            <option value="JP">Japan (JPY ¥)</option>
+            <option value="SG">Singapore (SGD S$)</option>
+            <option value="BR">Brazil (BRL R$)</option>
+          </select>
+        </div>
+
+        <div class="mobile-user-banner" id="mobile-user-banner" style="display:none;">
+          <span class="mobile-user-label">Signed in as</span>
+          <a href="profile.html" class="mobile-user-name" id="mobile-user-name">Account</a>
+        </div>
+
+        <div class="mobile-nav-actions">
+          <a href="/login" class="btn-nav-signin" id="mobile-btn-signin">Sign In</a>
+          <button type="button" class="btn-mobile-signout" id="mobile-btn-signout" style="display:none;">Sign Out</button>
+          <button type="button" class="btn-nav-post" id="mobile-btn-nav-post">Post a Role</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SEARCH-FIRST HERO SECTION
+       ======================================================================== -->
+  <section class="search-hero" aria-label="Job search">
+    <div class="platform-container">
+      <div class="search-hero-header">
+        <h1 class="search-hero-title">Find your next role with upfront salary ranges</h1>
+        <p class="search-hero-subtitle">Search open positions by title, company, skills, or location. Filter
+          compensation and work model without leaving the page.</p>
+      </div>
+
+      <form id="live-search-form" class="hero-search-form" role="search">
+        <div class="search-field-group search-autocomplete-wrap">
+          <label class="search-field-label" for="search-keyword">Role, skill, or company</label>
+          <div class="input-with-icon">
+            <span class="field-icon" aria-hidden="true">
+              <svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="search-keyword" class="search-control"
+              placeholder="e.g. Product Designer, React, Kestrel Studio" autocomplete="off" role="combobox"
+              aria-autocomplete="list" aria-expanded="false" aria-controls="keyword-suggestions-list" />
+            <button type="button" class="btn-clear-input" id="btn-clear-keyword"
+              aria-label="Clear keyword search">&times;</button>
+          </div>
+          <div class="search-suggestions-dropdown" id="keyword-suggestions-list" role="listbox"
+            aria-label="Search suggestions"></div>
+        </div>
+
+        <div class="search-field-group">
+          <label class="search-field-label" for="search-location">Location</label>
+          <div class="input-with-icon">
+            <span class="field-icon" aria-hidden="true">
+              <svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <input type="text" id="search-location" list="location-suggestions" class="search-control"
+              placeholder="City, state, or Remote" autocomplete="off" />
+            <button type="button" class="btn-clear-input" id="btn-clear-location"
+              aria-label="Clear location search">&times;</button>
+            <datalist id="location-suggestions">
+              <option value="Remote"></option>
+              <option value="San Francisco"></option>
+              <option value="New York"></option>
+              <option value="Austin"></option>
+              <option value="Boston"></option>
+              <option value="Seattle"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-search" id="btn-submit-search">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search Jobs</span>
+        </button>
+      </form>
+
+      <!-- Recent Searches Row (Rendered only when saved recent searches exist) -->
+      <div class="recent-searches-row" id="recent-searches-row" style="display:none;" aria-label="Recent searches">
+      </div>
+
+      <div class="quick-pills-row" id="quick-pills-row" aria-label="Quick category filters">
+        <span class="quick-pills-label">Quick filters:</span>
+        <button type="button" class="pill-btn active" data-pill="all">All Roles</button>
+        <button type="button" class="pill-btn" data-pill="remote">Remote</button>
+        <button type="button" class="pill-btn" data-pill="Engineering">Engineering</button>
+        <button type="button" class="pill-btn" data-pill="Design & Creative">Design &amp; Creative</button>
+        <button type="button" class="pill-btn" data-pill="Product">Product</button>
+        <button type="button" class="pill-btn" data-pill="AI & Data">AI &amp; Data</button>
+        <button type="button" class="pill-btn" data-pill="salary180" id="pill-salary-threshold">
+          <span id="pill-salary-label">$180,000+</span>
+        </button>
+        <button type="button" class="pill-btn" data-pill="saved">Saved Only</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MAIN JOB DISCOVERY WORKSPACE
+       ======================================================================== -->
+  <main id="main-content" class="platform-container">
+    <div class="jobs-workspace">
+
+      <!-- Mobile Filters Toggle Bar -->
+      <div class="mobile-filter-bar">
+        <button type="button" class="btn-mobile-filters" id="btn-mobile-filters" aria-expanded="false"
+          aria-controls="filters-sidebar">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="7" y1="12" x2="17" y2="12"></line>
+            <line x1="10" y1="18" x2="14" y2="18"></line>
+          </svg>
+          <span>Filters</span>
+          <span class="nav-count-badge" id="mobile-filter-count" style="display:none;">0</span>
+        </button>
+        <select id="mobile-sort-mirror" class="sort-select-inline" aria-label="Sort job listings">
+          <option value="recent">Most Recent</option>
+          <option value="salary">Highest Salary</option>
+          <option value="match">Listed Match Score</option>
+        </select>
+      </div>
+
+      <!-- Filter Sidebar -->
+      <aside class="filters-sidebar" id="filters-sidebar" aria-label="Job filters">
+        <div class="filters-sidebar-header">
+          <h2 class="filters-sidebar-title">Filters</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn-reset-text" id="btn-sidebar-reset">Reset all</button>
+            <button type="button" class="btn-close-filters-mobile" id="btn-close-filters-mobile"
+              aria-label="Close filters">&times;</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="search-job-type">Work Model</label>
+          <select id="search-job-type" class="filter-select">
+            <option value="">All work models</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="On-site">On-site</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filter-employment-type">Job Type</label>
+          <select id="filter-employment-type" class="filter-select">
+            <option value="">All job types</option>
+            <option value="Full-Time">Full-Time</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filter-department">Category</label>
+          <select id="filter-department" class="filter-select">
+            <option value="">All categories</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Design & Creative">Design &amp; Creative</option>
+            <option value="Product">Product</option>
+            <option value="AI & Data">AI &amp; Data</option>
+            <option value="Operations">Operations</option>
+            <option value="Growth">Growth</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filter-experience">Experience Level</label>
+          <select id="filter-experience" class="filter-select">
+            <option value="">All levels</option>
+            <option value="Senior">Senior (4–5+ yrs)</option>
+            <option value="Lead/Staff">Lead / Staff (6+ yrs)</option>
+            <option value="Director">Director (8+ yrs)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="search-salary">Minimum Salary</label>
+          <select id="search-salary" class="filter-select">
+            <option value="0">Any salary</option>
+            <option value="150000">$150,000+ / yr</option>
+            <option value="180000">$180,000+ / yr</option>
+            <option value="200000">$200,000+ / yr</option>
+            <option value="230000">$230,000+ / yr</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filter-date-posted">Date Posted</label>
+          <select id="filter-date-posted" class="filter-select">
+            <option value="">Any time</option>
+            <option value="24h">Last 24 hours</option>
+            <option value="3d">Last 3 days</option>
+            <option value="7d">Last 7 days</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Skills</span>
+          <div class="skills-filter-cloud" id="skills-filter-cloud"></div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-checkbox-row" for="filter-saved-only">
+            <input type="checkbox" id="filter-saved-only" />
+            <span>Saved jobs only</span>
+          </label>
+          <label class="filter-checkbox-row" for="filter-include-expired">
+            <input type="checkbox" id="filter-include-expired" />
+            <span>Include expired listings</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- Listings Feed Column -->
+      <div class="jobs-main-column">
+        <!-- Active Filters Strip -->
+        <div class="active-filters-wrap" id="active-filters-wrap" style="display:none;" aria-label="Active filters">
+        </div>
+
+        <!-- Feed Status & Controls -->
+        <section class="live-status-bar" aria-label="Results summary and sorting">
+          <div class="live-status-left">
+            <div class="live-feed-counter" id="job-count-badge" aria-live="polite">
+              Loading open roles...
+            </div>
+            <div class="live-feed-meta">
+              <span class="live-connection-pill" id="live-connection-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="live-connection-text">Connecting to live feed...</span>
+              </span>
+              <span aria-hidden="true">&bull;</span>
+              <span id="last-updated-text">Updated just now</span>
+            </div>
+          </div>
+
+          <div class="live-status-actions">
+            <button type="button" class="btn-toolbar-subtle" id="btn-refresh-feed" title="Check for new job postings">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Refresh</span>
+            </button>
+
+            <button type="button" class="btn-toolbar-subtle" id="btn-simulate-job"
+              title="Push a simulated live job opening via SSE">
+              <span>Simulate live post</span>
+            </button>
+
+            <label class="sr-only" for="sort-select">Sort jobs by</label>
+            <select id="sort-select" class="sort-select-inline desktop-only" title="Sort job listings">
+              <option value="recent">Most Recent</option>
+              <option value="salary">Highest Salary</option>
+              <option value="match">Listed Match Score</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Feed Fallback / Error Notice Banner -->
+        <div class="feed-notice-banner" id="feed-notice-banner" style="display:none;" role="status">
+          <span id="feed-notice-text"></span>
+          <button type="button" class="btn-reset-text" id="btn-retry-fetch">Retry</button>
+        </div>
+
+        <!-- Job Listings Container -->
+        <section class="live-jobs-list" id="live-jobs-list" aria-label="Job openings">
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-line w-90"></div>
+            <div class="skeleton-line w-75"></div>
+          </div>
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-line w-90"></div>
+            <div class="skeleton-line w-75"></div>
+          </div>
+        </section>
+
+        <!-- Empty Results State -->
+        <section class="empty-results-box" id="empty-results-state" style="display:none;">
+          <div class="empty-icon-wrap" aria-hidden="true">
+            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h2 class="empty-title">No matching roles found</h2>
+          <p class="empty-desc">
+            No openings currently match <strong id="empty-query-text">your selected filters</strong>. Try removing a
+            filter or resetting your search.
+          </p>
+          <button type="button" class="btn-empty-reset" id="empty-state-reset-btn">
+            <span>Reset all filters</span>
+          </button>
+        </section>
+
+        <!-- Recommended Jobs Shelf (Strictly based on real profile & saved skills) -->
+        <section class="discovery-shelf" id="recommended-jobs-shelf"
+          aria-label="Recommended roles based on your skills"></section>
+
+        <!-- Recently Viewed Jobs Shelf -->
+        <section class="discovery-shelf" id="recently-viewed-shelf" style="display:none;"
+          aria-label="Recently viewed jobs"></section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       JOB DETAIL DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop-overlay" id="drawer-backdrop"></div>
+  <aside class="live-job-drawer" id="job-detail-drawer" role="dialog" aria-modal="true"
+    aria-labelledby="drawer-job-title">
+    <div class="drawer-top-bar">
+      <span class="badge-inline-status verified">Job Details</span>
+      <button type="button" class="btn-close-drawer" id="btn-close-drawer"
+        aria-label="Close job details">&times;</button>
+    </div>
+    <div class="drawer-scroll-body" id="drawer-scroll-body"></div>
+    <div class="drawer-footer-actions">
+      <button type="button" class="btn-drawer-save" id="btn-drawer-save">Save Role</button>
+      <button type="button" class="btn-drawer-apply-lg" id="btn-drawer-apply">Apply for this Role</button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       MODAL BACKDROP
+       ======================================================================== -->
+  <div class="modal-backdrop-wrap" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-container"></div>
+  </div>
+
+  <div class="live-toast-container" id="live-toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="live-footer" role="contentinfo">
+    <div class="platform-container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-brand" aria-label="Employura Home">
+            <span class="footer-brand-logo">
+              <img src="assets/favicon.svg" alt="" width="18" height="18" loading="lazy" />
+            </span>
+            <span class="footer-brand-name">Employura<span class="gold-dot">.</span></span>
+          </a>
+          <p class="footer-tagline">
+            Job discovery platform with upfront salary ranges, clear role requirements, and direct hiring team
+            visibility.
+          </p>
+          <div class="footer-live-status-pill" id="footer-live-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="footer-live-text">Live feed active</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Explore</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html" class="footer-nav-link">Find Jobs</a></li>
+            <li><a href="company.html" class="footer-nav-link">Companies</a></li>
+            <li><a href="saved.html" class="footer-nav-link">Saved Jobs</a></li>
+            <li><a href="applications.html" class="footer-nav-link">My Applications</a></li>
+            <li><a href="profile.html" class="footer-nav-link">Candidate Profile</a></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-post-job">Post a Role</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Standards</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-charter">Hiring Charter</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-confidentiality">Candidate
+                Confidentiality</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-escrow">Salary Transparency</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Account &amp; Support</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-signout">Sign Out</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-help">Help &amp; Contact</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-terms">Terms of Platform</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-privacy">Privacy Policy</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div class="footer-copyright">&copy; 2026 Employura. All rights reserved.</div>
+        <button type="button" class="btn-back-to-top" id="btn-back-to-top" aria-label="Scroll back to top">
+          <span>Back to Top</span>
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js?v=20261213"></script>
+  <script src="js/shared.js?v=20261213"></script>
+  <script src="js/live-platform.js?v=20261213"></script>
+</body>
+
+</html>

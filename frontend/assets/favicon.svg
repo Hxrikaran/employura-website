@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B1B33"/>
+  <!-- Center Goldenrod -->
+  <circle cx="32" cy="18" r="6" fill="#D7A22E"/>
+  <path d="M32 26 C37 26 42 29 44 36 C39 37 36 41 36 45 C35 40 33 34 32 34 C31 34 29 40 28 45 C28 41 25 37 20 36 C22 29 27 26 32 26 Z" fill="#D7A22E"/>
+  <!-- Left Blue -->
+  <circle cx="16" cy="26" r="5.5" fill="#5A88C8"/>
+  <path d="M16 33 C20 33 24 37 26 44 C21 47 16 51 9 53 C9 44 11 35 16 33 Z" fill="#5A88C8"/>
+  <!-- Right Teal -->
+  <circle cx="48" cy="26" r="5.5" fill="#2CB59F"/>
+  <path d="M48 33 C44 33 40 37 38 44 C43 47 48 51 55 53 C55 44 53 35 48 33 Z" fill="#2CB59F"/>
+</svg>

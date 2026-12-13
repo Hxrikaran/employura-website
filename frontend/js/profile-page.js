@@ -1,0 +1,348 @@
+/**
+ * Employura Candidate Profile Page Controller (profile.html)
+ * Backed by /api/profile endpoints.
+ */
+(function () {
+  'use strict';
+
+  const S = window.EMPLOYURA_SHARED;
+  if (!S) return;
+
+  let profile = null;
+  let completion = null;
+
+  const DOM = {
+    authGate: document.getElementById('profile-auth-gate'),
+    workspace: document.getElementById('profile-workspace')
+  };
+
+  async function init() {
+    await S.initSharedHeader({
+      onAuthChange: () => loadProfile()
+    });
+    bindEvents();
+    await loadProfile();
+  }
+
+  async function loadProfile() {
+    if (!S.isAuthenticated()) {
+      if (DOM.authGate) DOM.authGate.style.display = 'block';
+      if (DOM.workspace) DOM.workspace.style.display = 'none';
+      return;
+    }
+
+    if (DOM.authGate) DOM.authGate.style.display = 'none';
+    if (DOM.workspace) DOM.workspace.style.display = 'grid';
+
+    try {
+      const res = await S.apiRequest('/api/profile');
+      profile = res.profile;
+      completion = res.completion;
+      populatePersonalForm();
+      renderAll();
+    } catch (err) {
+      if (err.status === 401) {
+        if (DOM.authGate) DOM.authGate.style.display = 'block';
+        if (DOM.workspace) DOM.workspace.style.display = 'none';
+      } else {
+        S.showToast(err.message || 'Unable to load profile', 'info');
+      }
+    }
+  }
+
+  async function saveProfileToServer(successMsg) {
+    const res = await S.apiRequest('/api/profile', {
+      method: 'PUT',
+      body: JSON.stringify(profile)
+    });
+    profile = res.profile;
+    completion = res.completion;
+    await S.hydrateAuthenticatedState();
+    renderAll();
+    if (successMsg) S.showToast(successMsg, 'success');
+  }
+
+  function populatePersonalForm() {
+    if (!profile) return;
+    document.getElementById('prof-fullname').value = profile.fullName || '';
+    document.getElementById('prof-headline').value = profile.headline || '';
+    document.getElementById('prof-email').value = profile.email || '';
+    document.getElementById('prof-location').value = profile.location || '';
+    document.getElementById('prof-portfolio').value = profile.portfolioUrl || '';
+    document.getElementById('prof-summary').value = profile.summary || '';
+    document.getElementById('prof-resume-url').value = (profile.resume && profile.resume.url) || '';
+  }
+
+  function renderAll() {
+    renderCompletion();
+    renderSkills();
+    renderExperience();
+    renderEducation();
+    renderResume();
+  }
+
+  function renderCompletion() {
+    if (!completion) return;
+    const pctEl = document.getElementById('completion-percent');
+    const fillEl = document.getElementById('completion-fill');
+    const barEl = document.getElementById('completion-progressbar');
+    const listEl = document.getElementById('completion-checklist');
+
+    if (pctEl) pctEl.textContent = `${completion.percent}%`;
+    if (fillEl) fillEl.style.width = `${completion.percent}%`;
+    if (barEl) barEl.setAttribute('aria-valuenow', String(completion.percent));
+
+    if (listEl) {
+      listEl.innerHTML = completion.checks.map(c => `
+        <li class="${c.done ? 'done' : ''}">
+          <span aria-hidden="true">${c.done ? '&#10003;' : '&#9675;'}</span>
+          <span>${S.escapeHtml(c.label)}</span>
+        </li>
+      `).join('');
+    }
+  }
+
+  function renderSkills() {
+    const list = document.getElementById('profile-skills-list');
+    if (!list || !profile) return;
+    if (!profile.skills || profile.skills.length === 0) {
+      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No skills added yet.</p>';
+      return;
+    }
+    list.innerHTML = profile.skills.map((skill, idx) => `
+      <span class="profile-skill-pill">
+        <span>${S.escapeHtml(skill)}</span>
+        <button type="button" data-idx="${idx}" aria-label="Remove ${S.escapeHtml(skill)}">&times;</button>
+      </span>
+    `).join('');
+  }
+
+  function renderExperience() {
+    const list = document.getElementById('profile-experience-list');
+    if (!list || !profile) return;
+    if (!profile.experience || profile.experience.length === 0) {
+      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No work experience added yet.</p>';
+      return;
+    }
+    list.innerHTML = profile.experience.map((item, idx) => `
+      <div class="profile-entry-row">
+        <div>
+          <div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(item.role)}</div>
+          <div style="font-size:0.88rem; color:var(--color-text-secondary);">${S.escapeHtml(item.company)}${item.period ? ` &bull; ${S.escapeHtml(item.period)}` : ''}</div>
+          ${item.summary ? `<div style="font-size:0.88rem; color:var(--color-text-body); margin-top:4px;">${S.escapeHtml(item.summary)}</div>` : ''}
+        </div>
+        <button type="button" class="btn-card-details" data-remove-exp="${idx}">Remove</button>
+      </div>
+    `).join('');
+  }
+
+  function renderEducation() {
+    const list = document.getElementById('profile-education-list');
+    if (!list || !profile) return;
+    if (!profile.education || profile.education.length === 0) {
+      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No education entries added yet.</p>';
+      return;
+    }
+    list.innerHTML = profile.education.map((item, idx) => `
+      <div class="profile-entry-row">
+        <div>
+          <div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(item.degree)}</div>
+          <div style="font-size:0.88rem; color:var(--color-text-secondary);">${S.escapeHtml(item.institution)}${item.year ? ` &bull; Class of ${S.escapeHtml(item.year)}` : ''}</div>
+        </div>
+        <button type="button" class="btn-card-details" data-remove-edu="${idx}">Remove</button>
+      </div>
+    `).join('');
+  }
+
+  function renderResume() {
+    const box = document.getElementById('resume-current-box');
+    if (!box || !profile) return;
+    const r = profile.resume || {};
+    if (!r.fileName && !r.url) {
+      box.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No resume attached yet.</p>';
+      return;
+    }
+    box.innerHTML = `
+      <div class="profile-entry-row">
+        <div>
+          ${r.fileName ? `<div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(r.fileName)}</div>` : ''}
+          <div style="font-size:0.85rem; color:var(--color-text-secondary);">
+            ${r.fileSize ? `${S.escapeHtml(r.fileSize)} &bull; ` : ''}${r.updatedAt ? `Updated ${S.escapeHtml(r.updatedAt)}` : ''}
+          </div>
+          ${r.url ? `<div style="font-size:0.85rem; margin-top:4px;"><a href="${S.escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${S.escapeHtml(r.url)}</a></div>` : ''}
+        </div>
+        <button type="button" class="btn-card-details" id="btn-clear-resume">Remove</button>
+      </div>
+    `;
+    document.getElementById('btn-clear-resume')?.addEventListener('click', async () => {
+      try {
+        profile.resume = { fileName: '', fileSize: '', updatedAt: '', url: '' };
+        document.getElementById('prof-resume-url').value = '';
+        await saveProfileToServer('Resume removed');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('profile-personal-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!profile) return;
+      const fullName = document.getElementById('prof-fullname').value.trim();
+      const headline = document.getElementById('prof-headline').value.trim();
+      const email = document.getElementById('prof-email').value.trim();
+      const location = document.getElementById('prof-location').value.trim();
+      const portfolioUrl = document.getElementById('prof-portfolio').value.trim();
+      const summary = document.getElementById('prof-summary').value.trim();
+
+      if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        S.showToast('Please provide a valid name and email address.', 'info');
+        return;
+      }
+
+      profile.fullName = fullName;
+      profile.headline = headline;
+      profile.email = email;
+      profile.location = location;
+      profile.portfolioUrl = portfolioUrl;
+      profile.summary = summary;
+
+      try {
+        await saveProfileToServer('Personal details saved');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('profile-skill-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!profile) return;
+      const input = document.getElementById('prof-new-skill');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!profile.skills.some(s => s.toLowerCase() === val.toLowerCase())) {
+        profile.skills.push(val);
+        try {
+          await saveProfileToServer(`Added skill: ${S.escapeHtml(val)}`);
+        } catch (err) {
+          S.showToast(err.message, 'info');
+        }
+      }
+      input.value = '';
+    });
+
+    document.getElementById('profile-skills-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-idx]');
+      if (!btn || !profile) return;
+      profile.skills.splice(Number(btn.dataset.idx), 1);
+      try {
+        await saveProfileToServer('Skill removed');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('profile-experience-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!profile) return;
+      const role = document.getElementById('exp-role').value.trim();
+      const company = document.getElementById('exp-company').value.trim();
+      const period = document.getElementById('exp-period').value.trim();
+      const summary = document.getElementById('exp-summary').value.trim();
+      if (!role || !company) {
+        S.showToast('Please enter both role title and company.', 'info');
+        return;
+      }
+      profile.experience.unshift({ role, company, period, summary });
+      try {
+        await saveProfileToServer('Experience added');
+        e.target.reset();
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('profile-experience-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-remove-exp]');
+      if (!btn || !profile) return;
+      profile.experience.splice(Number(btn.dataset.removeExp), 1);
+      try {
+        await saveProfileToServer('Experience entry removed');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('profile-education-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!profile) return;
+      const degree = document.getElementById('edu-degree').value.trim();
+      const institution = document.getElementById('edu-school').value.trim();
+      const year = document.getElementById('edu-year').value.trim();
+      if (!degree || !institution) {
+        S.showToast('Please enter both degree and institution.', 'info');
+        return;
+      }
+      profile.education.unshift({ degree, institution, year });
+      try {
+        await saveProfileToServer('Education added');
+        e.target.reset();
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('profile-education-list')?.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-remove-edu]');
+      if (!btn || !profile) return;
+      profile.education.splice(Number(btn.dataset.removeEdu), 1);
+      try {
+        await saveProfileToServer('Education entry removed');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('prof-resume-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !profile) return;
+      profile.resume = {
+        ...(profile.resume || {}),
+        fileName: file.name,
+        fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+        updatedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+      try {
+        await saveProfileToServer(`Attached ${S.escapeHtml(file.name)}`);
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+
+    document.getElementById('btn-save-resume-url')?.addEventListener('click', async () => {
+      if (!profile) return;
+      const url = document.getElementById('prof-resume-url').value.trim();
+      if (url && !/^https?:\/\/.+\..+/i.test(url)) {
+        S.showToast('Enter a valid URL starting with http:// or https://', 'info');
+        return;
+      }
+      profile.resume = {
+        ...(profile.resume || {}),
+        url,
+        updatedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+      try {
+        await saveProfileToServer('Resume link saved');
+      } catch (err) {
+        S.showToast(err.message, 'info');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

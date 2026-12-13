@@ -1,0 +1,11 @@
+{
+  "name": "employura-frontend",
+  "version": "1.0.0",
+  "description": "Employura HTML/CSS/JS frontend",
+  "private": true,
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js",
+    "check": "node -c dev-server.js && node -c js/config.js && node -c js/auth-guard.js && node -c js/auth.js && node -c js/shared.js && node -c js/live-platform.js && node -c js/saved-page.js && node -c js/applications-page.js && node -c js/profile-page.js && node -c js/company-page.js"
+  }
+}

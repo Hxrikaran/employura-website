@@ -1,0 +1,221 @@
+/**
+ * Employura My Applications Page Controller (applications.html)
+ * Backed by /api/applications endpoints with tracking timeline.
+ */
+(function () {
+  'use strict';
+
+  const S = window.EMPLOYURA_SHARED;
+  if (!S) return;
+
+  let applications = [];
+  let activeStatus = 'All';
+
+  const STATUS_CLASSES = {
+    'Applied': 'app-status-applied',
+    'In Review': 'app-status-review',
+    'Interview': 'app-status-interview',
+    'Offer': 'app-status-offer',
+    'Rejected': 'app-status-rejected'
+  };
+
+  const PIPELINE_STAGES = ['Applied', 'In Review', 'Interview', 'Offer'];
+
+  const DOM = {
+    tabsBar: document.getElementById('status-tabs-bar'),
+    list: document.getElementById('applications-list'),
+    empty: document.getElementById('applications-empty-state'),
+    authGate: document.getElementById('applications-auth-gate')
+  };
+
+  async function init() {
+    await S.initSharedHeader({
+      onCurrencyChange: () => render(),
+      onAuthChange: () => loadApplications()
+    });
+
+    bindEvents();
+    await loadApplications();
+  }
+
+  function bindEvents() {
+    DOM.tabsBar?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.status-tab-btn');
+      if (!btn) return;
+      activeStatus = btn.dataset.status || 'All';
+      DOM.tabsBar.querySelectorAll('.status-tab-btn').forEach(tab => {
+        const isAct = tab === btn;
+        tab.classList.toggle('active', isAct);
+        tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      render();
+    });
+  }
+
+  async function loadApplications() {
+    if (!S.isAuthenticated()) {
+      applications = [];
+      render();
+      return;
+    }
+
+    try {
+      const res = await S.apiRequest('/api/applications');
+      applications = Array.isArray(res.applications) ? res.applications : [];
+      render();
+    } catch (err) {
+      if (err.status === 401) {
+        applications = [];
+        render();
+      } else {
+        S.showToast(err.message || 'Could not load applications', 'info');
+      }
+    }
+  }
+
+  function buildTimelineHtml(status) {
+    if (status === 'Rejected') {
+      return `
+        <div class="app-timeline" aria-label="Application status timeline">
+          <span class="timeline-step completed"><span class="timeline-step-dot">&#10003;</span> Applied</span>
+          <span class="timeline-connector done" aria-hidden="true"></span>
+          <span class="timeline-step rejected"><span class="timeline-step-dot">&times;</span> Not Selected</span>
+        </div>
+      `;
+    }
+
+    const currentIdx = PIPELINE_STAGES.indexOf(status);
+    return `
+      <div class="app-timeline" aria-label="Application status timeline">
+        ${PIPELINE_STAGES.map((stage, idx) => {
+          const isDone = idx < currentIdx || (status === 'Offer' && idx === currentIdx);
+          const isCurrent = idx === currentIdx && status !== 'Offer';
+          const cls = isDone ? 'completed' : (isCurrent ? 'current' : '');
+          const connector = idx < PIPELINE_STAGES.length - 1
+            ? `<span class="timeline-connector ${idx < currentIdx ? 'done' : ''}" aria-hidden="true"></span>`
+            : '';
+          return `
+            <span class="timeline-step ${cls}">
+              <span class="timeline-step-dot">${isDone ? '&#10003;' : (idx + 1)}</span>
+              ${S.escapeHtml(stage)}
+            </span>
+            ${connector}
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function render() {
+    if (!S.isAuthenticated()) {
+      if (DOM.tabsBar) DOM.tabsBar.style.display = 'none';
+      if (DOM.list) DOM.list.style.display = 'none';
+      if (DOM.empty) DOM.empty.style.display = 'none';
+      if (DOM.authGate) DOM.authGate.style.display = 'block';
+      return;
+    }
+
+    if (DOM.authGate) DOM.authGate.style.display = 'none';
+    if (DOM.tabsBar) DOM.tabsBar.style.display = 'flex';
+
+    const counts = {
+      All: applications.length,
+      Applied: applications.filter(a => a.status === 'Applied').length,
+      'In Review': applications.filter(a => a.status === 'In Review').length,
+      Interview: applications.filter(a => a.status === 'Interview').length,
+      Offer: applications.filter(a => a.status === 'Offer').length,
+      Rejected: applications.filter(a => a.status === 'Rejected').length
+    };
+
+    const mapIds = {
+      All: 'count-all',
+      Applied: 'count-applied',
+      'In Review': 'count-review',
+      Interview: 'count-interview',
+      Offer: 'count-offer',
+      Rejected: 'count-rejected'
+    };
+
+    Object.entries(mapIds).forEach(([status, elId]) => {
+      const el = document.getElementById(elId);
+      if (el) el.textContent = String(counts[status] || 0);
+    });
+
+    const filtered = activeStatus === 'All'
+      ? applications
+      : applications.filter(a => a.status === activeStatus);
+
+    if (filtered.length === 0) {
+      if (DOM.list) DOM.list.style.display = 'none';
+      if (DOM.empty) DOM.empty.style.display = 'block';
+      return;
+    }
+
+    if (DOM.empty) DOM.empty.style.display = 'none';
+    if (!DOM.list) return;
+
+    DOM.list.style.display = 'flex';
+    DOM.list.innerHTML = '';
+
+    filtered.forEach(app => {
+      const badgeClass = STATUS_CLASSES[app.status] || 'app-status-applied';
+      const card = document.createElement('article');
+      card.className = 'application-card';
+
+      const salaryHtml = (app.salaryMin || app.salaryMax)
+        ? `<span>${S.escapeHtml(S.formatSalaryBand(app.salaryMin, app.salaryMax))}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="application-main">
+          <h2 class="application-role">${S.escapeHtml(app.role)}</h2>
+          <div class="application-meta">
+            <a href="${S.getCompanyProfileUrl(app.company)}" class="card-company-link">${S.escapeHtml(app.company)}</a>
+            ${app.location ? `<span>${S.escapeHtml(app.location)}</span>` : ''}
+            ${salaryHtml}
+            <span>Applied: ${S.escapeHtml(app.date || 'Recently')}</span>
+          </div>
+          ${app.statusDetail ? `<div style="font-size:0.84rem; color:var(--color-text-secondary);">Note: ${S.escapeHtml(app.statusDetail)}</div>` : ''}
+          ${app.interviewer ? `<div style="font-size:0.84rem; color:var(--color-text-secondary);">Hiring Contact: ${S.escapeHtml(app.interviewer)}</div>` : ''}
+        </div>
+
+        <div class="application-actions">
+          <span class="app-status-badge ${badgeClass}">${S.escapeHtml(app.status)}</span>
+          ${app.jobId ? `<button type="button" class="btn-card-details" data-action="view-job">View Role</button>` : ''}
+          <button type="button" class="btn-card-details" data-action="withdraw">Withdraw</button>
+        </div>
+
+        ${buildTimelineHtml(app.status)}
+      `;
+
+      card.querySelector('[data-action="view-job"]')?.addEventListener('click', async () => {
+        try {
+          const job = await S.fetchJobById(app.jobId);
+          S.openJobDrawer(job, { onApplied: () => loadApplications() });
+        } catch (err) {
+          S.showToast(err.message || 'Job listing is no longer available', 'info');
+        }
+      });
+
+      card.querySelector('[data-action="withdraw"]')?.addEventListener('click', async () => {
+        try {
+          await S.apiRequest(`/api/applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
+          await S.hydrateAuthenticatedState();
+          applications = applications.filter(a => a.id !== app.id);
+          render();
+          S.showToast(`Withdrew application for ${S.escapeHtml(app.role)}`, 'info');
+        } catch (err) {
+          S.showToast(err.message, 'info');
+        }
+      });
+
+      DOM.list.appendChild(card);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

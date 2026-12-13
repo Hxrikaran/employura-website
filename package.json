@@ -1,0 +1,19 @@
+{
+  "name": "employura-website",
+  "version": "1.0.0",
+  "description": "Employura - Job Discovery Platform (Frontend + Express/MongoDB Backend)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "check": "npm --prefix backend run check && npm --prefix frontend run check"
+  },
+  "author": "Employura Design Team",
+  "license": "MIT",
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}
