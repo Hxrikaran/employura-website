@@ -38,10 +38,10 @@
   <main id="main-content" class="auth-stage-container">
     <div class="auth-layout-shell">
       <section class="auth-intro-panel" aria-label="About Employura">
-        <span class="auth-kicker" id="auth-intro-kicker">Employura Portal</span>
-        <h1 class="auth-intro-title" id="auth-intro-title">Verified roles with upfront salary ranges</h1>
+        <span class="auth-kicker" id="auth-intro-kicker">Candidate Access</span>
+        <h1 class="auth-intro-title" id="auth-intro-title">Verified roles with transparent compensation</h1>
         <p class="auth-intro-copy" id="auth-intro-copy">
-          Explore curated opportunities with transparent pay bands, save roles across devices, manage your candidate profile, and follow every application stage in one place.
+          Sign in to search live job openings, save roles across devices, manage your candidate profile, and track every application stage.
         </p>
         <ul class="auth-highlights-list">
           <li>
@@ -54,20 +54,15 @@
             <span class="auth-highlight-check" aria-hidden="true">
               <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </span>
-            <span>Direct application timeline from submission to offer</span>
+            <span>Direct application status tracking from submission to offer</span>
           </li>
           <li>
             <span class="auth-highlight-check" aria-hidden="true">
               <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </span>
-            <span>Saved jobs, skills profile, and team role posting in one account</span>
+            <span>Saved roles and profile skills persisted to your account</span>
           </li>
         </ul>
-        <div class="auth-trust-strip">
-          <span>Transparent compensation</span>
-          <span aria-hidden="true">&bull;</span>
-          <span>No third-party profile brokering</span>
-        </div>
       </section>
 
       <div class="auth-card">
@@ -78,21 +73,12 @@
 
         <h2 class="auth-card-title" id="auth-card-title">Welcome back</h2>
         <p class="auth-card-subhead" id="auth-card-subhead">
-          Sign in to continue to your job board, saved roles, and application tracker.
+          Sign in to access the job board, saved roles, and your candidate profile.
         </p>
 
-        <div class="auth-alert-banner" id="auth-alert-banner" role="alert" aria-live="assertive">
-          <div class="auth-alert-icon" aria-hidden="true">
-            <svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </div>
-          <div class="auth-alert-content" id="auth-alert-content">
-            <strong>Authentication error</strong>
-            <span>Please check your email and password.</span>
-          </div>
+        <div class="auth-alert-banner" id="auth-alert-banner" role="status" aria-live="polite">
+          <div class="auth-alert-icon" id="auth-alert-icon" aria-hidden="true"></div>
+          <div class="auth-alert-content" id="auth-alert-content"></div>
         </div>
 
         <form id="auth-login-form" novalidate>
@@ -115,10 +101,10 @@
               <button type="button" class="auth-forgot-link" id="link-forgot-password">Forgot password?</button>
             </div>
             <div class="auth-input-wrapper">
-              <input type="password" id="login-password" class="auth-input-control auth-input-password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="password-hint" required />
+              <input type="password" id="login-password" class="auth-input-control auth-input-password" placeholder="Enter your password" autocomplete="current-password" required />
               <button type="button" class="btn-toggle-password" id="btn-toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
-            <p class="auth-field-hint" id="password-hint">Use at least 6 characters.</p>
+            <p class="auth-field-hint" id="password-hint" style="display:none;">Use at least 6 characters.</p>
             <span class="auth-field-error" id="password-error" role="alert"></span>
           </div>
 

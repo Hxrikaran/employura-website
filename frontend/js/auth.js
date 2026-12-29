@@ -77,6 +77,7 @@
     emailError: document.getElementById('email-error'),
     passwordError: document.getElementById('password-error'),
     alertBanner: document.getElementById('auth-alert-banner'),
+    alertIcon: document.getElementById('auth-alert-icon'),
     alertContent: document.getElementById('auth-alert-content'),
     togglePasswordBtn: document.getElementById('btn-toggle-password'),
     submitBtn: document.getElementById('btn-auth-submit'),
@@ -142,11 +143,12 @@
     if (!DOM.passwordHint || !DOM.passwordInput) return;
     const len = DOM.passwordInput.value.length;
     if (mode !== 'register') {
-      DOM.passwordHint.textContent = 'Enter your account password (minimum 6 characters).';
+      DOM.passwordHint.style.display = 'none';
       DOM.passwordHint.classList.remove('is-valid');
       return;
     }
 
+    DOM.passwordHint.style.display = 'flex';
     if (len === 0) {
       DOM.passwordHint.textContent = 'Use at least 6 characters for your account password.';
       DOM.passwordHint.classList.remove('is-valid');
@@ -176,24 +178,24 @@
     document.title = isReg ? 'Create Account — Employura' : 'Sign In — Employura';
 
     if (DOM.introKicker) {
-      DOM.introKicker.textContent = isReg ? 'Get Started' : 'Employura Portal';
+      DOM.introKicker.textContent = isReg ? 'Get Started' : 'Candidate Access';
     }
     if (DOM.introTitle) {
       DOM.introTitle.textContent = isReg
         ? 'Start your search with upfront salary clarity'
-        : 'Verified roles with upfront salary ranges';
+        : 'Verified roles with transparent compensation';
     }
     if (DOM.introCopy) {
       DOM.introCopy.textContent = isReg
-        ? 'Create one Employura account to browse verified openings, save roles across devices, and track every application—or post roles for your team.'
-        : 'Sign in to explore curated opportunities with transparent pay bands, manage your candidate profile, and follow every application stage in one place.';
+        ? 'Create an Employura account to browse verified openings, save roles across devices, and track every application—or post roles for your team.'
+        : 'Sign in to search live job openings, save roles across devices, manage your candidate profile, and track every application stage.';
     }
     if (DOM.nameGroup) DOM.nameGroup.style.display = isReg ? 'flex' : 'none';
     if (DOM.cardTitle) DOM.cardTitle.textContent = isReg ? 'Welcome to Employura' : 'Welcome back';
     if (DOM.cardSubhead) {
       DOM.cardSubhead.textContent = isReg
         ? 'Create a free account to search open roles with upfront salaries, save jobs, track applications, or post team openings.'
-        : 'Sign in to access the job board, saved roles, your candidate profile, and application updates.';
+        : 'Sign in to access the job board, saved roles, and your candidate profile.';
     }
     if (DOM.submitLabel) DOM.submitLabel.textContent = isReg ? 'Create account' : 'Sign in';
     if (DOM.passwordInput) {
@@ -239,12 +241,20 @@
     DOM.alertBanner?.classList.remove('show', 'is-info');
     setFieldError(DOM.nameInput, DOM.nameError, '', 'name-hint');
     setFieldError(DOM.emailInput, DOM.emailError, '', '');
-    setFieldError(DOM.passwordInput, DOM.passwordError, '', 'password-hint');
+    setFieldError(DOM.passwordInput, DOM.passwordError, '', mode === 'register' ? 'password-hint' : '');
   }
 
   function showBanner(title, desc, tone = 'error') {
     if (!DOM.alertBanner || !DOM.alertContent) return;
-    DOM.alertBanner.classList.toggle('is-info', tone === 'info');
+    const isInfo = tone === 'info';
+    DOM.alertBanner.classList.toggle('is-info', isInfo);
+    DOM.alertBanner.setAttribute('role', isInfo ? 'status' : 'alert');
+    DOM.alertBanner.setAttribute('aria-live', isInfo ? 'polite' : 'assertive');
+    if (DOM.alertIcon) {
+      DOM.alertIcon.innerHTML = isInfo
+        ? `<svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>`
+        : `<svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
+    }
     DOM.alertContent.innerHTML = `<strong>${escapeHtml(title)}</strong><span>${escapeHtml(desc)}</span>`;
     DOM.alertBanner.classList.add('show');
   }
@@ -303,7 +313,7 @@
         password
           ? 'Password must be at least 6 characters.'
           : 'Please enter your password.',
-        'password-hint'
+        mode === 'register' ? 'password-hint' : ''
       );
       firstInvalid = firstInvalid || DOM.passwordInput;
     }
@@ -560,10 +570,11 @@
     [
       [DOM.nameInput, DOM.nameError, 'name-hint'],
       [DOM.emailInput, DOM.emailError, ''],
-      [DOM.passwordInput, DOM.passwordError, 'password-hint']
+      [DOM.passwordInput, DOM.passwordError, '']
     ].forEach(([input, err, baseHint]) => {
       input?.addEventListener('input', () => {
-        setFieldError(input, err, '', baseHint);
+        const effectiveHint = input === DOM.passwordInput && mode === 'register' ? 'password-hint' : baseHint;
+        setFieldError(input, err, '', effectiveHint);
         if (input === DOM.passwordInput) updatePasswordHint();
       });
     });
