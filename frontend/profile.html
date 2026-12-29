@@ -9,12 +9,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/design-tokens.css?v=20261213">
-  <link rel="stylesheet" href="css/main.css?v=20261213">
-  <link rel="stylesheet" href="css/live-platform.css?v=20261213">
-  <script src="js/auth-guard.js?v=20261213"></script>
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261229">
+  <link rel="stylesheet" href="css/main.css?v=20261229">
+  <link rel="stylesheet" href="css/live-platform.css?v=20261229">
+  <script src="js/auth-guard.js?v=20261229"></script>
 </head>
 <body class="live-platform-body">
 
@@ -63,6 +63,38 @@
               <option value="SG">Singapore (SGD S$)</option>
               <option value="BR">Brazil (BRL R$)</option>
             </select>
+          </div>
+
+          <div class="nav-notif-wrap">
+            <button type="button" class="btn-nav-notif" id="btn-nav-notifications"
+              aria-label="Notifications and alert preferences" aria-expanded="false"
+              aria-controls="notifications-panel">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-badge-dot" id="notifications-count-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notifications-panel" id="notifications-panel" role="region" aria-label="Notifications">
+              <div class="notif-panel-header">
+                <h2 class="notif-panel-title">Activity &amp; Alerts</h2>
+                <button type="button" class="btn-reset-text" id="btn-clear-notifications" style="display:none;">Clear</button>
+              </div>
+              <div class="notif-prefs-box">
+                <label class="filter-checkbox-row" for="pref-job-alerts">
+                  <input type="checkbox" id="pref-job-alerts" />
+                  <span>Live job alerts (session)</span>
+                </label>
+                <label class="filter-checkbox-row" for="pref-app-updates">
+                  <input type="checkbox" id="pref-app-updates" />
+                  <span>Application activity logs</span>
+                </label>
+                <p class="notif-prefs-note">Preferences sync with your account.</p>
+              </div>
+              <div class="notif-feed-list" id="notifications-feed-list"></div>
+            </div>
           </div>
 
           <a href="/login" class="btn-nav-signin desktop-only" id="btn-nav-signin">Sign In</a>
@@ -154,6 +186,26 @@
         <a href="/login" class="btn-empty-reset">Sign In</a>
       </section>
 
+      <div class="profile-grid" id="profile-loading-skeleton" aria-hidden="true">
+        <div class="skeleton-card">
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-90"></div>
+          <div class="skeleton-line w-75"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-90"></div>
+          <div class="skeleton-line w-75"></div>
+        </div>
+      </div>
+
+      <section class="empty-results-box" id="profile-error-state" style="display:none;">
+        <h2 class="empty-title">Unable to load profile</h2>
+        <p class="empty-desc" id="profile-error-message">Please check your connection and try again.</p>
+        <button type="button" class="btn-empty-reset" id="btn-profile-retry">Retry</button>
+      </section>
+
       <div class="profile-grid" id="profile-workspace" style="display:none;">
         <aside class="completion-card" aria-label="Profile completion">
           <div class="completion-score-row">
@@ -163,6 +215,12 @@
           <div class="completion-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="completion-progressbar">
             <div class="completion-fill" id="completion-fill" style="width:0%;"></div>
           </div>
+          <button type="button" class="btn-completion-toggle" id="btn-completion-toggle" aria-expanded="false" aria-controls="completion-checklist">
+            <span id="completion-toggle-label">Show checklist</span>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
           <ul class="completion-checklist" id="completion-checklist"></ul>
         </aside>
 
@@ -175,30 +233,33 @@
               <div class="profile-form-grid">
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="prof-fullname">Full Name *</label>
-                  <input type="text" id="prof-fullname" class="modal-form-input" required />
+                  <input type="text" id="prof-fullname" class="modal-form-input" autocomplete="name" aria-describedby="prof-fullname-err" required />
+                  <span class="field-error-text" id="prof-fullname-err" role="alert"></span>
                 </div>
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="prof-headline">Headline / Target Role</label>
-                  <input type="text" id="prof-headline" class="modal-form-input" />
+                  <input type="text" id="prof-headline" class="modal-form-input" placeholder="e.g. Senior Frontend Engineer" />
                 </div>
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="prof-email">Email Address *</label>
-                  <input type="email" id="prof-email" class="modal-form-input" required />
+                  <input type="email" id="prof-email" class="modal-form-input" autocomplete="email" aria-describedby="prof-email-err" required />
+                  <span class="field-error-text" id="prof-email-err" role="alert"></span>
                 </div>
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="prof-location">Location</label>
-                  <input type="text" id="prof-location" class="modal-form-input" />
+                  <input type="text" id="prof-location" class="modal-form-input" placeholder="e.g. Remote, or San Francisco, CA" />
                 </div>
               </div>
               <div class="modal-form-group">
                 <label class="modal-form-label" for="prof-portfolio">Portfolio or LinkedIn URL</label>
-                <input type="url" id="prof-portfolio" class="modal-form-input" placeholder="https://..." />
+                <input type="url" id="prof-portfolio" class="modal-form-input" placeholder="https://..." aria-describedby="prof-portfolio-err" />
+                <span class="field-error-text" id="prof-portfolio-err" role="alert"></span>
               </div>
               <div class="modal-form-group">
                 <label class="modal-form-label" for="prof-summary">Summary</label>
                 <textarea id="prof-summary" class="modal-form-textarea" placeholder="Summarize your experience and areas of focus..."></textarea>
               </div>
-              <button type="submit" class="btn-primary-search">Save Personal Details</button>
+              <button type="submit" class="btn-primary-action" id="btn-save-personal">Save Personal Details</button>
             </form>
           </section>
 
@@ -207,10 +268,13 @@
               <h2 class="profile-panel-title" id="heading-skills">Skills</h2>
             </div>
             <div class="profile-skills-list" id="profile-skills-list"></div>
-            <form id="profile-skill-form" class="inline-add-row">
-              <label class="sr-only" for="prof-new-skill">Add a skill</label>
-              <input type="text" id="prof-new-skill" class="modal-form-input" placeholder="Add a skill (e.g. TypeScript, Figma)" />
-              <button type="submit" class="btn-card-details">Add Skill</button>
+            <form id="profile-skill-form" class="modal-form-group" novalidate>
+              <div class="inline-add-row">
+                <label class="sr-only" for="prof-new-skill">Add a skill</label>
+                <input type="text" id="prof-new-skill" class="modal-form-input" placeholder="Add a skill (e.g. TypeScript, Figma)" aria-describedby="prof-skill-err" />
+                <button type="submit" class="btn-card-details" id="btn-add-skill">Add Skill</button>
+              </div>
+              <span class="field-error-text" id="prof-skill-err" role="alert"></span>
             </form>
           </section>
 
@@ -219,15 +283,17 @@
               <h2 class="profile-panel-title" id="heading-experience">Experience</h2>
             </div>
             <div class="profile-item-list" id="profile-experience-list"></div>
-            <form id="profile-experience-form" style="padding-top:12px; border-top:1px solid var(--color-border-subtle);">
+            <form id="profile-experience-form" class="profile-subform" novalidate>
               <div class="profile-form-grid">
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="exp-role">Role Title *</label>
-                  <input type="text" id="exp-role" class="modal-form-input" placeholder="e.g. Senior Frontend Engineer" required />
+                  <input type="text" id="exp-role" class="modal-form-input" placeholder="e.g. Senior Frontend Engineer" aria-describedby="exp-role-err" required />
+                  <span class="field-error-text" id="exp-role-err" role="alert"></span>
                 </div>
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="exp-company">Company *</label>
-                  <input type="text" id="exp-company" class="modal-form-input" placeholder="e.g. Linear" required />
+                  <input type="text" id="exp-company" class="modal-form-input" placeholder="e.g. Linear" aria-describedby="exp-company-err" required />
+                  <span class="field-error-text" id="exp-company-err" role="alert"></span>
                 </div>
               </div>
               <div class="modal-form-group">
@@ -238,7 +304,7 @@
                 <label class="modal-form-label" for="exp-summary">Highlights</label>
                 <input type="text" id="exp-summary" class="modal-form-input" placeholder="Key scope or achievements..." />
               </div>
-              <button type="submit" class="btn-card-details">Add Experience</button>
+              <button type="submit" class="btn-card-details" id="btn-add-experience">Add Experience</button>
             </form>
           </section>
 
@@ -247,22 +313,24 @@
               <h2 class="profile-panel-title" id="heading-education">Education</h2>
             </div>
             <div class="profile-item-list" id="profile-education-list"></div>
-            <form id="profile-education-form" style="padding-top:12px; border-top:1px solid var(--color-border-subtle);">
+            <form id="profile-education-form" class="profile-subform" novalidate>
               <div class="profile-form-grid">
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="edu-degree">Degree / Program *</label>
-                  <input type="text" id="edu-degree" class="modal-form-input" placeholder="e.g. B.S. Computer Science" required />
+                  <input type="text" id="edu-degree" class="modal-form-input" placeholder="e.g. B.S. Computer Science" aria-describedby="edu-degree-err" required />
+                  <span class="field-error-text" id="edu-degree-err" role="alert"></span>
                 </div>
                 <div class="modal-form-group">
                   <label class="modal-form-label" for="edu-school">Institution *</label>
-                  <input type="text" id="edu-school" class="modal-form-input" placeholder="e.g. UC San Diego" required />
+                  <input type="text" id="edu-school" class="modal-form-input" placeholder="e.g. UC San Diego" aria-describedby="edu-school-err" required />
+                  <span class="field-error-text" id="edu-school-err" role="alert"></span>
                 </div>
               </div>
-              <div class="modal-form-group" style="max-width:180px;">
+              <div class="modal-form-group profile-field-narrow">
                 <label class="modal-form-label" for="edu-year">Graduation Year</label>
                 <input type="text" id="edu-year" class="modal-form-input" placeholder="e.g. 2020" />
               </div>
-              <button type="submit" class="btn-card-details">Add Education</button>
+              <button type="submit" class="btn-card-details" id="btn-add-education">Add Education</button>
             </form>
           </section>
 
@@ -270,18 +338,20 @@
             <div class="profile-panel-header">
               <h2 class="profile-panel-title" id="heading-resume">Resume / CV</h2>
             </div>
-            <div id="resume-current-box" style="margin-bottom:14px;"></div>
+            <div id="resume-current-box" class="profile-resume-current"></div>
             <div class="profile-form-grid">
               <div class="modal-form-group">
                 <label class="modal-form-label" for="prof-resume-file">Select Resume File</label>
-                <input type="file" id="prof-resume-file" class="modal-form-input" accept=".pdf,.doc,.docx" />
+                <input type="file" id="prof-resume-file" class="modal-form-input" accept=".pdf,.doc,.docx" aria-describedby="prof-resume-file-hint" />
+                <p class="modal-form-hint" id="prof-resume-file-hint">Records file name and size on your profile.</p>
               </div>
               <div class="modal-form-group">
                 <label class="modal-form-label" for="prof-resume-url">Or External Resume Link</label>
                 <div class="inline-add-row">
-                  <input type="url" id="prof-resume-url" class="modal-form-input" placeholder="https://drive.google.com/..." />
+                  <input type="url" id="prof-resume-url" class="modal-form-input" placeholder="https://drive.google.com/..." aria-describedby="prof-resume-url-err" />
                   <button type="button" class="btn-card-details" id="btn-save-resume-url">Save Link</button>
                 </div>
+                <span class="field-error-text" id="prof-resume-url-err" role="alert"></span>
               </div>
             </div>
           </section>
@@ -298,21 +368,65 @@
 
   <footer class="live-footer" role="contentinfo">
     <div class="platform-container">
-      <div class="footer-bottom-bar" style="border-top:none; padding-top:0;">
-        <div class="footer-copyright">&copy; 2026 Employura. All rights reserved.</div>
-        <div style="display:flex; gap:16px; flex-wrap:wrap;">
-          <a href="index.html" class="footer-nav-link">Find Jobs</a>
-          <a href="company.html" class="footer-nav-link">Companies</a>
-          <a href="saved.html" class="footer-nav-link">Saved Jobs</a>
-          <a href="applications.html" class="footer-nav-link">My Applications</a>
-          <button type="button" class="footer-btn-link" id="footer-btn-help">Help</button>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-brand" aria-label="Employura Home">
+            <span class="footer-brand-logo">
+              <img src="assets/favicon.svg" alt="" width="18" height="18" loading="lazy" />
+            </span>
+            <span class="footer-brand-name">Employura<span class="gold-dot">.</span></span>
+          </a>
+          <p class="footer-tagline">
+            Job discovery platform with upfront salary ranges, clear role requirements, and direct hiring team visibility.
+          </p>
         </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Explore</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html" class="footer-nav-link">Find Jobs</a></li>
+            <li><a href="company.html" class="footer-nav-link">Companies</a></li>
+            <li><a href="saved.html" class="footer-nav-link">Saved Jobs</a></li>
+            <li><a href="applications.html" class="footer-nav-link">My Applications</a></li>
+            <li><a href="profile.html" class="footer-nav-link">Candidate Profile</a></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-post-job">Post a Role</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Standards</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-charter">Hiring Charter</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-confidentiality">Candidate Confidentiality</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-escrow">Salary Transparency</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Account &amp; Support</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-signout">Sign Out</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-help">Help &amp; Contact</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-terms">Terms of Platform</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-privacy">Privacy Policy</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div class="footer-copyright">&copy; 2026 Employura. All rights reserved.</div>
+        <button type="button" class="btn-back-to-top" id="btn-back-to-top" aria-label="Scroll back to top">
+          <span>Back to Top</span>
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
   </footer>
 
-  <script src="js/config.js?v=20261213"></script>
-  <script src="js/shared.js?v=20261213"></script>
-  <script src="js/profile-page.js?v=20261213"></script>
+  <script src="js/config.js?v=20261229"></script>
+  <script src="js/shared.js?v=20261229"></script>
+  <script src="js/profile-page.js?v=20261229"></script>
 </body>
 </html>

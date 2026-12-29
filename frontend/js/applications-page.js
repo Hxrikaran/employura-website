@@ -10,6 +10,8 @@
 
   let applications = [];
   let activeStatus = 'All';
+  let isLoading = true;
+  let loadError = '';
 
   const STATUS_CLASSES = {
     'Applied': 'app-status-applied',
@@ -25,50 +27,97 @@
     tabsBar: document.getElementById('status-tabs-bar'),
     list: document.getElementById('applications-list'),
     empty: document.getElementById('applications-empty-state'),
-    authGate: document.getElementById('applications-auth-gate')
+    authGate: document.getElementById('applications-auth-gate'),
+    errorBox: document.getElementById('applications-error-state'),
+    errorMsg: document.getElementById('applications-error-message'),
+    retryBtn: document.getElementById('btn-applications-retry')
   };
 
   async function init() {
+    renderSkeletons();
+    bindEvents();
+
     await S.initSharedHeader({
       onCurrencyChange: () => render(),
       onAuthChange: () => loadApplications()
     });
 
-    bindEvents();
     await loadApplications();
+  }
+
+  function renderSkeletons() {
+    if (!DOM.list) return;
+    DOM.list.style.display = 'flex';
+    if (DOM.empty) DOM.empty.style.display = 'none';
+    if (DOM.errorBox) DOM.errorBox.style.display = 'none';
+    DOM.list.innerHTML = Array.from({ length: 2 }).map(() => `
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-40"></div>
+        <div class="skeleton-line w-75"></div>
+      </div>
+    `).join('');
+  }
+
+  function selectTab(btn) {
+    if (!btn || !DOM.tabsBar) return;
+    activeStatus = btn.dataset.status || 'All';
+    DOM.tabsBar.querySelectorAll('.status-tab-btn').forEach(tab => {
+      const isAct = tab === btn;
+      tab.classList.toggle('active', isAct);
+      tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      tab.setAttribute('tabindex', isAct ? '0' : '-1');
+    });
+    render();
   }
 
   function bindEvents() {
     DOM.tabsBar?.addEventListener('click', (e) => {
       const btn = e.target.closest('.status-tab-btn');
-      if (!btn) return;
-      activeStatus = btn.dataset.status || 'All';
-      DOM.tabsBar.querySelectorAll('.status-tab-btn').forEach(tab => {
-        const isAct = tab === btn;
-        tab.classList.toggle('active', isAct);
-        tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
-      });
-      render();
+      if (btn) selectTab(btn);
     });
+
+    DOM.tabsBar?.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = [...DOM.tabsBar.querySelectorAll('.status-tab-btn')];
+      const currentIdx = tabs.indexOf(document.activeElement);
+      if (currentIdx === -1 || tabs.length === 0) return;
+      e.preventDefault();
+      const nextIdx = e.key === 'ArrowRight'
+        ? (currentIdx + 1) % tabs.length
+        : (currentIdx - 1 + tabs.length) % tabs.length;
+      selectTab(tabs[nextIdx]);
+      tabs[nextIdx].focus();
+    });
+
+    DOM.retryBtn?.addEventListener('click', loadApplications);
   }
 
   async function loadApplications() {
     if (!S.isAuthenticated()) {
+      isLoading = false;
       applications = [];
       render();
       return;
     }
 
+    isLoading = true;
+    loadError = '';
+    renderSkeletons();
+
     try {
       const res = await S.apiRequest('/api/applications');
       applications = Array.isArray(res.applications) ? res.applications : [];
+      isLoading = false;
       render();
     } catch (err) {
+      isLoading = false;
       if (err.status === 401) {
         applications = [];
         render();
       } else {
-        S.showToast(err.message || 'Could not load applications', 'info');
+        loadError = err.message || 'Could not load applications right now.';
+        render();
       }
     }
   }
@@ -111,12 +160,28 @@
       if (DOM.tabsBar) DOM.tabsBar.style.display = 'none';
       if (DOM.list) DOM.list.style.display = 'none';
       if (DOM.empty) DOM.empty.style.display = 'none';
+      if (DOM.errorBox) DOM.errorBox.style.display = 'none';
       if (DOM.authGate) DOM.authGate.style.display = 'block';
       return;
     }
 
     if (DOM.authGate) DOM.authGate.style.display = 'none';
     if (DOM.tabsBar) DOM.tabsBar.style.display = 'flex';
+
+    if (isLoading) {
+      renderSkeletons();
+      return;
+    }
+
+    if (loadError) {
+      if (DOM.list) DOM.list.style.display = 'none';
+      if (DOM.empty) DOM.empty.style.display = 'none';
+      if (DOM.errorBox) DOM.errorBox.style.display = 'block';
+      if (DOM.errorMsg) DOM.errorMsg.textContent = loadError;
+      return;
+    }
+
+    if (DOM.errorBox) DOM.errorBox.style.display = 'none';
 
     const counts = {
       All: applications.length,
@@ -147,7 +212,18 @@
 
     if (filtered.length === 0) {
       if (DOM.list) DOM.list.style.display = 'none';
-      if (DOM.empty) DOM.empty.style.display = 'block';
+      if (DOM.empty) {
+        DOM.empty.style.display = 'block';
+        const emptyTitle = DOM.empty.querySelector('.empty-title');
+        const emptyDesc = DOM.empty.querySelector('.empty-desc');
+        if (applications.length === 0) {
+          if (emptyTitle) emptyTitle.textContent = 'No applications yet';
+          if (emptyDesc) emptyDesc.textContent = 'When you apply for roles on Employura, your submissions and hiring stage progress will appear here.';
+        } else {
+          if (emptyTitle) emptyTitle.textContent = `No applications in "${activeStatus}"`;
+          if (emptyDesc) emptyDesc.textContent = 'Try switching to another status tab above or browse open roles to apply.';
+        }
+      }
       return;
     }
 
@@ -175,14 +251,14 @@
             ${salaryHtml}
             <span>Applied: ${S.escapeHtml(app.date || 'Recently')}</span>
           </div>
-          ${app.statusDetail ? `<div style="font-size:0.84rem; color:var(--color-text-secondary);">Note: ${S.escapeHtml(app.statusDetail)}</div>` : ''}
-          ${app.interviewer ? `<div style="font-size:0.84rem; color:var(--color-text-secondary);">Hiring Contact: ${S.escapeHtml(app.interviewer)}</div>` : ''}
+          ${app.statusDetail ? `<div class="application-detail-note">Note: ${S.escapeHtml(app.statusDetail)}</div>` : ''}
+          ${app.interviewer ? `<div class="application-detail-note">Hiring Contact: ${S.escapeHtml(app.interviewer)}</div>` : ''}
         </div>
 
         <div class="application-actions">
           <span class="app-status-badge ${badgeClass}">${S.escapeHtml(app.status)}</span>
           ${app.jobId ? `<button type="button" class="btn-card-details" data-action="view-job">View Role</button>` : ''}
-          <button type="button" class="btn-card-details" data-action="withdraw">Withdraw</button>
+          <button type="button" class="btn-danger-outline" data-action="withdraw">Withdraw</button>
         </div>
 
         ${buildTimelineHtml(app.status)}
@@ -197,16 +273,21 @@
         }
       });
 
-      card.querySelector('[data-action="withdraw"]')?.addEventListener('click', async () => {
-        try {
-          await S.apiRequest(`/api/applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
-          await S.hydrateAuthenticatedState();
-          applications = applications.filter(a => a.id !== app.id);
-          render();
-          S.showToast(`Withdrew application for ${S.escapeHtml(app.role)}`, 'info');
-        } catch (err) {
-          S.showToast(err.message, 'info');
-        }
+      card.querySelector('[data-action="withdraw"]')?.addEventListener('click', () => {
+        S.openConfirmModal({
+          title: 'Withdraw application?',
+          message: `Withdraw your application for ${app.role} at ${app.company}? This action cannot be undone.`,
+          confirmLabel: 'Withdraw Application',
+          cancelLabel: 'Keep Application',
+          destructive: true,
+          onConfirm: async () => {
+            await S.apiRequest(`/api/applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
+            await S.hydrateAuthenticatedState();
+            applications = applications.filter(a => a.id !== app.id);
+            render();
+            S.showToast(`Withdrew application for ${S.escapeHtml(app.role)}`, 'info');
+          }
+        });
       });
 
       DOM.list.appendChild(card);

@@ -13,39 +13,71 @@
 
   const DOM = {
     authGate: document.getElementById('profile-auth-gate'),
+    loading: document.getElementById('profile-loading-skeleton'),
+    errorBox: document.getElementById('profile-error-state'),
+    errorMsg: document.getElementById('profile-error-message'),
+    retryBtn: document.getElementById('btn-profile-retry'),
     workspace: document.getElementById('profile-workspace')
   };
 
   async function init() {
+    bindEvents();
     await S.initSharedHeader({
       onAuthChange: () => loadProfile()
     });
-    bindEvents();
     await loadProfile();
+  }
+
+  function setFieldError(inputId, errId, msg) {
+    const inputEl = document.getElementById(inputId);
+    const errEl = document.getElementById(errId);
+    if (inputEl) {
+      inputEl.classList.toggle('input-invalid', Boolean(msg));
+      if (msg) inputEl.setAttribute('aria-invalid', 'true');
+      else inputEl.removeAttribute('aria-invalid');
+    }
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.toggle('visible', Boolean(msg));
+    }
+  }
+
+  async function setButtonSaving(btn, isSaving, savingLabel, defaultLabel) {
+    if (!btn) return;
+    btn.disabled = isSaving;
+    btn.textContent = isSaving ? savingLabel : defaultLabel;
   }
 
   async function loadProfile() {
     if (!S.isAuthenticated()) {
+      if (DOM.loading) DOM.loading.style.display = 'none';
+      if (DOM.errorBox) DOM.errorBox.style.display = 'none';
       if (DOM.authGate) DOM.authGate.style.display = 'block';
       if (DOM.workspace) DOM.workspace.style.display = 'none';
       return;
     }
 
     if (DOM.authGate) DOM.authGate.style.display = 'none';
-    if (DOM.workspace) DOM.workspace.style.display = 'grid';
+    if (DOM.errorBox) DOM.errorBox.style.display = 'none';
+    if (DOM.workspace) DOM.workspace.style.display = 'none';
+    if (DOM.loading) DOM.loading.style.display = 'grid';
 
     try {
       const res = await S.apiRequest('/api/profile');
       profile = res.profile;
       completion = res.completion;
+      if (DOM.loading) DOM.loading.style.display = 'none';
+      if (DOM.workspace) DOM.workspace.style.display = 'grid';
       populatePersonalForm();
       renderAll();
     } catch (err) {
+      if (DOM.loading) DOM.loading.style.display = 'none';
       if (err.status === 401) {
         if (DOM.authGate) DOM.authGate.style.display = 'block';
         if (DOM.workspace) DOM.workspace.style.display = 'none';
       } else {
-        S.showToast(err.message || 'Unable to load profile', 'info');
+        if (DOM.errorBox) DOM.errorBox.style.display = 'block';
+        if (DOM.errorMsg) DOM.errorMsg.textContent = err.message || 'Unable to load profile details.';
       }
     }
   }
@@ -87,10 +119,19 @@
     const fillEl = document.getElementById('completion-fill');
     const barEl = document.getElementById('completion-progressbar');
     const listEl = document.getElementById('completion-checklist');
+    const toggleBtn = document.getElementById('btn-completion-toggle');
+    const toggleLabel = document.getElementById('completion-toggle-label');
 
     if (pctEl) pctEl.textContent = `${completion.percent}%`;
     if (fillEl) fillEl.style.width = `${completion.percent}%`;
     if (barEl) barEl.setAttribute('aria-valuenow', String(completion.percent));
+    if (toggleLabel && listEl) {
+      const isOpen = listEl.classList.contains('is-open');
+      toggleLabel.textContent = isOpen
+        ? `Hide checklist (${completion.completed}/${completion.total} complete)`
+        : `Show checklist (${completion.completed}/${completion.total} complete)`;
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
 
     if (listEl) {
       listEl.innerHTML = completion.checks.map(c => `
@@ -106,7 +147,7 @@
     const list = document.getElementById('profile-skills-list');
     if (!list || !profile) return;
     if (!profile.skills || profile.skills.length === 0) {
-      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No skills added yet.</p>';
+      list.innerHTML = '<p class="profile-empty-hint">No skills added yet. Add skills to receive personalized job recommendations.</p>';
       return;
     }
     list.innerHTML = profile.skills.map((skill, idx) => `
@@ -121,15 +162,15 @@
     const list = document.getElementById('profile-experience-list');
     if (!list || !profile) return;
     if (!profile.experience || profile.experience.length === 0) {
-      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No work experience added yet.</p>';
+      list.innerHTML = '<p class="profile-empty-hint">No work experience added yet.</p>';
       return;
     }
     list.innerHTML = profile.experience.map((item, idx) => `
       <div class="profile-entry-row">
-        <div>
-          <div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(item.role)}</div>
-          <div style="font-size:0.88rem; color:var(--color-text-secondary);">${S.escapeHtml(item.company)}${item.period ? ` &bull; ${S.escapeHtml(item.period)}` : ''}</div>
-          ${item.summary ? `<div style="font-size:0.88rem; color:var(--color-text-body); margin-top:4px;">${S.escapeHtml(item.summary)}</div>` : ''}
+        <div class="profile-entry-main">
+          <div class="profile-entry-title">${S.escapeHtml(item.role)}</div>
+          <div class="profile-entry-meta">${S.escapeHtml(item.company)}${item.period ? ` &bull; ${S.escapeHtml(item.period)}` : ''}</div>
+          ${item.summary ? `<div class="profile-entry-summary">${S.escapeHtml(item.summary)}</div>` : ''}
         </div>
         <button type="button" class="btn-card-details" data-remove-exp="${idx}">Remove</button>
       </div>
@@ -140,14 +181,14 @@
     const list = document.getElementById('profile-education-list');
     if (!list || !profile) return;
     if (!profile.education || profile.education.length === 0) {
-      list.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No education entries added yet.</p>';
+      list.innerHTML = '<p class="profile-empty-hint">No education entries added yet.</p>';
       return;
     }
     list.innerHTML = profile.education.map((item, idx) => `
       <div class="profile-entry-row">
-        <div>
-          <div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(item.degree)}</div>
-          <div style="font-size:0.88rem; color:var(--color-text-secondary);">${S.escapeHtml(item.institution)}${item.year ? ` &bull; Class of ${S.escapeHtml(item.year)}` : ''}</div>
+        <div class="profile-entry-main">
+          <div class="profile-entry-title">${S.escapeHtml(item.degree)}</div>
+          <div class="profile-entry-meta">${S.escapeHtml(item.institution)}${item.year ? ` &bull; Class of ${S.escapeHtml(item.year)}` : ''}</div>
         </div>
         <button type="button" class="btn-card-details" data-remove-edu="${idx}">Remove</button>
       </div>
@@ -159,17 +200,17 @@
     if (!box || !profile) return;
     const r = profile.resume || {};
     if (!r.fileName && !r.url) {
-      box.innerHTML = '<p style="font-size:0.88rem; color:var(--color-text-secondary); margin:0;">No resume attached yet.</p>';
+      box.innerHTML = '<p class="profile-empty-hint">No resume attached yet.</p>';
       return;
     }
     box.innerHTML = `
       <div class="profile-entry-row">
-        <div>
-          ${r.fileName ? `<div style="font-weight:700; color:var(--color-text-primary);">${S.escapeHtml(r.fileName)}</div>` : ''}
-          <div style="font-size:0.85rem; color:var(--color-text-secondary);">
+        <div class="profile-entry-main">
+          ${r.fileName ? `<div class="profile-entry-title">${S.escapeHtml(r.fileName)}</div>` : ''}
+          <div class="profile-entry-meta">
             ${r.fileSize ? `${S.escapeHtml(r.fileSize)} &bull; ` : ''}${r.updatedAt ? `Updated ${S.escapeHtml(r.updatedAt)}` : ''}
           </div>
-          ${r.url ? `<div style="font-size:0.85rem; margin-top:4px;"><a href="${S.escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${S.escapeHtml(r.url)}</a></div>` : ''}
+          ${r.url ? `<div class="profile-entry-link"><a href="${S.escapeHtml(r.url)}" class="inline-text-link" target="_blank" rel="noopener noreferrer">${S.escapeHtml(r.url)}</a></div>` : ''}
         </div>
         <button type="button" class="btn-card-details" id="btn-clear-resume">Remove</button>
       </div>
@@ -186,18 +227,70 @@
   }
 
   function bindEvents() {
+    DOM.retryBtn?.addEventListener('click', loadProfile);
+
+    document.getElementById('btn-completion-toggle')?.addEventListener('click', () => {
+      const listEl = document.getElementById('completion-checklist');
+      const toggleBtn = document.getElementById('btn-completion-toggle');
+      const toggleLabel = document.getElementById('completion-toggle-label');
+      if (!listEl || !toggleBtn) return;
+      const isOpen = listEl.classList.toggle('is-open');
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (toggleLabel && completion) {
+        toggleLabel.textContent = isOpen
+          ? `Hide checklist (${completion.completed}/${completion.total} complete)`
+          : `Show checklist (${completion.completed}/${completion.total} complete)`;
+      }
+    });
+
+    [
+      ['prof-fullname', 'prof-fullname-err'],
+      ['prof-email', 'prof-email-err'],
+      ['prof-portfolio', 'prof-portfolio-err'],
+      ['prof-new-skill', 'prof-skill-err'],
+      ['exp-role', 'exp-role-err'],
+      ['exp-company', 'exp-company-err'],
+      ['edu-degree', 'edu-degree-err'],
+      ['edu-school', 'edu-school-err'],
+      ['prof-resume-url', 'prof-resume-url-err']
+    ].forEach(([inputId, errId]) => {
+      document.getElementById(inputId)?.addEventListener('input', () => setFieldError(inputId, errId, ''));
+    });
+
     document.getElementById('profile-personal-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!profile) return;
-      const fullName = document.getElementById('prof-fullname').value.trim();
+      const fullNameEl = document.getElementById('prof-fullname');
+      const emailEl = document.getElementById('prof-email');
+      const portfolioEl = document.getElementById('prof-portfolio');
+      const submitBtn = document.getElementById('btn-save-personal');
+
+      const fullName = fullNameEl.value.trim();
       const headline = document.getElementById('prof-headline').value.trim();
-      const email = document.getElementById('prof-email').value.trim();
+      const email = emailEl.value.trim();
       const location = document.getElementById('prof-location').value.trim();
-      const portfolioUrl = document.getElementById('prof-portfolio').value.trim();
+      const portfolioUrl = portfolioEl.value.trim();
       const summary = document.getElementById('prof-summary').value.trim();
 
-      if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        S.showToast('Please provide a valid name and email address.', 'info');
+      let firstInvalid = null;
+
+      if (fullName.length < 2) {
+        setFieldError('prof-fullname', 'prof-fullname-err', 'Please enter your full name (at least 2 characters).');
+        firstInvalid = firstInvalid || fullNameEl;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError('prof-email', 'prof-email-err', 'Please enter a valid email address.');
+        firstInvalid = firstInvalid || emailEl;
+      }
+
+      if (portfolioUrl && !/^https?:\/\/.+\..+/i.test(portfolioUrl)) {
+        setFieldError('prof-portfolio', 'prof-portfolio-err', 'Enter a valid URL starting with http:// or https://.');
+        firstInvalid = firstInvalid || portfolioEl;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
         return;
       }
 
@@ -208,10 +301,13 @@
       profile.portfolioUrl = portfolioUrl;
       profile.summary = summary;
 
+      setButtonSaving(submitBtn, true, 'Saving...', 'Save Personal Details');
       try {
         await saveProfileToServer('Personal details saved');
       } catch (err) {
         S.showToast(err.message, 'info');
+      } finally {
+        setButtonSaving(submitBtn, false, 'Saving...', 'Save Personal Details');
       }
     });
 
@@ -219,17 +315,32 @@
       e.preventDefault();
       if (!profile) return;
       const input = document.getElementById('prof-new-skill');
+      const submitBtn = document.getElementById('btn-add-skill');
       const val = input.value.trim();
-      if (!val) return;
-      if (!profile.skills.some(s => s.toLowerCase() === val.toLowerCase())) {
-        profile.skills.push(val);
-        try {
-          await saveProfileToServer(`Added skill: ${S.escapeHtml(val)}`);
-        } catch (err) {
-          S.showToast(err.message, 'info');
-        }
+
+      if (!val) {
+        setFieldError('prof-new-skill', 'prof-skill-err', 'Enter a skill name before adding.');
+        input.focus();
+        return;
       }
-      input.value = '';
+
+      if (profile.skills.some(s => s.toLowerCase() === val.toLowerCase())) {
+        setFieldError('prof-new-skill', 'prof-skill-err', `"${val}" is already in your skills list.`);
+        input.focus();
+        return;
+      }
+
+      profile.skills.push(val);
+      setButtonSaving(submitBtn, true, 'Adding...', 'Add Skill');
+      try {
+        await saveProfileToServer(`Added skill: ${S.escapeHtml(val)}`);
+        input.value = '';
+      } catch (err) {
+        profile.skills.pop();
+        S.showToast(err.message, 'info');
+      } finally {
+        setButtonSaving(submitBtn, false, 'Adding...', 'Add Skill');
+      }
     });
 
     document.getElementById('profile-skills-list')?.addEventListener('click', async (e) => {
@@ -246,20 +357,39 @@
     document.getElementById('profile-experience-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!profile) return;
-      const role = document.getElementById('exp-role').value.trim();
-      const company = document.getElementById('exp-company').value.trim();
+      const roleEl = document.getElementById('exp-role');
+      const companyEl = document.getElementById('exp-company');
+      const submitBtn = document.getElementById('btn-add-experience');
+
+      const role = roleEl.value.trim();
+      const company = companyEl.value.trim();
       const period = document.getElementById('exp-period').value.trim();
       const summary = document.getElementById('exp-summary').value.trim();
-      if (!role || !company) {
-        S.showToast('Please enter both role title and company.', 'info');
+
+      let firstInvalid = null;
+      if (!role) {
+        setFieldError('exp-role', 'exp-role-err', 'Role title is required.');
+        firstInvalid = firstInvalid || roleEl;
+      }
+      if (!company) {
+        setFieldError('exp-company', 'exp-company-err', 'Company name is required.');
+        firstInvalid = firstInvalid || companyEl;
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
         return;
       }
+
       profile.experience.unshift({ role, company, period, summary });
+      setButtonSaving(submitBtn, true, 'Adding...', 'Add Experience');
       try {
         await saveProfileToServer('Experience added');
         e.target.reset();
       } catch (err) {
+        profile.experience.shift();
         S.showToast(err.message, 'info');
+      } finally {
+        setButtonSaving(submitBtn, false, 'Adding...', 'Add Experience');
       }
     });
 
@@ -277,19 +407,38 @@
     document.getElementById('profile-education-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!profile) return;
-      const degree = document.getElementById('edu-degree').value.trim();
-      const institution = document.getElementById('edu-school').value.trim();
+      const degreeEl = document.getElementById('edu-degree');
+      const schoolEl = document.getElementById('edu-school');
+      const submitBtn = document.getElementById('btn-add-education');
+
+      const degree = degreeEl.value.trim();
+      const institution = schoolEl.value.trim();
       const year = document.getElementById('edu-year').value.trim();
-      if (!degree || !institution) {
-        S.showToast('Please enter both degree and institution.', 'info');
+
+      let firstInvalid = null;
+      if (!degree) {
+        setFieldError('edu-degree', 'edu-degree-err', 'Degree or program name is required.');
+        firstInvalid = firstInvalid || degreeEl;
+      }
+      if (!institution) {
+        setFieldError('edu-school', 'edu-school-err', 'Institution name is required.');
+        firstInvalid = firstInvalid || schoolEl;
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
         return;
       }
+
       profile.education.unshift({ degree, institution, year });
+      setButtonSaving(submitBtn, true, 'Adding...', 'Add Education');
       try {
         await saveProfileToServer('Education added');
         e.target.reset();
       } catch (err) {
+        profile.education.shift();
         S.showToast(err.message, 'info');
+      } finally {
+        setButtonSaving(submitBtn, false, 'Adding...', 'Add Education');
       }
     });
 
@@ -322,20 +471,28 @@
 
     document.getElementById('btn-save-resume-url')?.addEventListener('click', async () => {
       if (!profile) return;
-      const url = document.getElementById('prof-resume-url').value.trim();
+      const urlEl = document.getElementById('prof-resume-url');
+      const saveBtn = document.getElementById('btn-save-resume-url');
+      const url = urlEl.value.trim();
+
       if (url && !/^https?:\/\/.+\..+/i.test(url)) {
-        S.showToast('Enter a valid URL starting with http:// or https://', 'info');
+        setFieldError('prof-resume-url', 'prof-resume-url-err', 'Enter a valid URL starting with http:// or https://.');
+        urlEl.focus();
         return;
       }
+
       profile.resume = {
         ...(profile.resume || {}),
         url,
         updatedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       };
+      setButtonSaving(saveBtn, true, 'Saving...', 'Save Link');
       try {
         await saveProfileToServer('Resume link saved');
       } catch (err) {
         S.showToast(err.message, 'info');
+      } finally {
+        setButtonSaving(saveBtn, false, 'Saving...', 'Save Link');
       }
     });
   }

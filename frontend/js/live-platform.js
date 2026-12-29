@@ -160,6 +160,14 @@
     updateClearInputButtons();
     renderActiveFilters();
 
+    if (DOM.jobsList && !state.isLoading) {
+      DOM.jobsList.classList.add('is-loading');
+      DOM.jobsList.setAttribute('aria-busy', 'true');
+    }
+    if (DOM.jobCountBadge) {
+      DOM.jobCountBadge.textContent = 'Updating open roles...';
+    }
+
     try {
       const data = await S.fetchJobs({
         keyword: f.keyword.trim(),
@@ -183,6 +191,10 @@
 
       state.filteredJobs = jobs;
       state.isLoading = false;
+      if (DOM.jobsList) {
+        DOM.jobsList.classList.remove('is-loading');
+        DOM.jobsList.removeAttribute('aria-busy');
+      }
       hideErrorBanner();
       renderJobsList();
       updateCounters(jobs.length, state.catalogJobs.filter(j => f.includeExpired || !S.isJobExpired(j)).length);
@@ -190,6 +202,10 @@
       renderRecentlyViewedShelf();
     } catch (err) {
       state.isLoading = false;
+      if (DOM.jobsList) {
+        DOM.jobsList.classList.remove('is-loading');
+        DOM.jobsList.removeAttribute('aria-busy');
+      }
       showErrorBanner(err.message || 'Failed to load job listings from server.');
     }
   }
@@ -495,7 +511,7 @@
       card.innerHTML = `
         <div class="card-top-row">
           <div class="card-identity">
-            <div class="company-avatar-box" style="background:${S.escapeHtml(job.companyColor || '#122C51')}14; color:${S.escapeHtml(job.companyColor || '#122C51')}; border-color:${S.escapeHtml(job.companyColor || '#122C51')}30;" aria-hidden="true">
+            <div class="company-avatar-box" style="${S.getCompanyAvatarStyle(job.companyColor)}" aria-hidden="true">
               ${S.escapeHtml(job.companyLogoText || (job.company || 'CO').substring(0, 2).toUpperCase())}
             </div>
             <div class="card-heading-block">
@@ -546,7 +562,7 @@
         <div class="card-footer-row">
           <div class="card-skills-row">
             ${shownSkills.map(skill => `<button type="button" class="skill-tag" data-action="skill" data-skill="${S.escapeHtml(skill)}" title="Filter by ${S.escapeHtml(skill)}">${S.escapeHtml(skill)}</button>`).join('')}
-            ${extraSkills > 0 ? `<span class="skill-tag">+${extraSkills}</span>` : ''}
+            ${extraSkills > 0 ? `<span class="skill-tag skill-tag-count">+${extraSkills}</span>` : ''}
           </div>
           <div class="card-action-btns">
             <button type="button" class="btn-card-details" data-action="details" data-id="${S.escapeHtml(job.id)}">View details</button>
@@ -623,8 +639,8 @@
           <div>
             <h2 class="shelf-title">Recommended for your skills</h2>
             <p class="shelf-subtitle">${S.isAuthenticated()
-              ? 'Add skills to your <a href="profile.html">candidate profile</a> to see skill-based matches here.'
-              : '<a href="/login">Sign in</a> and add skills to your profile to see personalized job matches.'}</p>
+              ? 'Add skills to your <a href="profile.html" class="inline-text-link">candidate profile</a> to see skill-based matches here.'
+              : '<a href="/login" class="inline-text-link">Sign in</a> and add skills to your profile to see personalized job matches.'}</p>
           </div>
         </div>
       `;
@@ -637,7 +653,7 @@
           <h2 class="shelf-title">Recommended for your skills</h2>
           <p class="shelf-subtitle">Matched directly against your saved profile skills.</p>
         </div>
-        <a href="profile.html" class="btn-reset-text" style="text-decoration:none;">Edit profile skills</a>
+        <a href="profile.html" class="btn-reset-text">Edit profile skills</a>
       </div>
       <div class="shelf-grid">
         ${items.map(({ job, matchedSkills }) => `
@@ -1064,10 +1080,14 @@
     DOM.mobileFiltersBtn?.addEventListener('click', () => {
       const open = DOM.filtersSidebar.classList.toggle('mobile-open');
       DOM.mobileFiltersBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const labelEl = document.getElementById('mobile-filters-btn-label');
+      if (labelEl) labelEl.textContent = open ? 'Hide Filters' : 'Filters';
     });
     DOM.closeFiltersMobileBtn?.addEventListener('click', () => {
       DOM.filtersSidebar.classList.remove('mobile-open');
       DOM.mobileFiltersBtn?.setAttribute('aria-expanded', 'false');
+      const labelEl = document.getElementById('mobile-filters-btn-label');
+      if (labelEl) labelEl.textContent = 'Filters';
       DOM.mobileFiltersBtn?.focus();
     });
 

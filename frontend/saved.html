@@ -9,12 +9,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/design-tokens.css?v=20261213">
-  <link rel="stylesheet" href="css/main.css?v=20261213">
-  <link rel="stylesheet" href="css/live-platform.css?v=20261213">
-  <script src="js/auth-guard.js?v=20261213"></script>
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261229">
+  <link rel="stylesheet" href="css/main.css?v=20261229">
+  <link rel="stylesheet" href="css/live-platform.css?v=20261229">
+  <script src="js/auth-guard.js?v=20261229"></script>
 </head>
 <body class="live-platform-body">
 
@@ -63,6 +63,38 @@
               <option value="SG">Singapore (SGD S$)</option>
               <option value="BR">Brazil (BRL R$)</option>
             </select>
+          </div>
+
+          <div class="nav-notif-wrap">
+            <button type="button" class="btn-nav-notif" id="btn-nav-notifications"
+              aria-label="Notifications and alert preferences" aria-expanded="false"
+              aria-controls="notifications-panel">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-badge-dot" id="notifications-count-badge" style="display:none;">0</span>
+            </button>
+
+            <div class="notifications-panel" id="notifications-panel" role="region" aria-label="Notifications">
+              <div class="notif-panel-header">
+                <h2 class="notif-panel-title">Activity &amp; Alerts</h2>
+                <button type="button" class="btn-reset-text" id="btn-clear-notifications" style="display:none;">Clear</button>
+              </div>
+              <div class="notif-prefs-box">
+                <label class="filter-checkbox-row" for="pref-job-alerts">
+                  <input type="checkbox" id="pref-job-alerts" />
+                  <span>Live job alerts (session)</span>
+                </label>
+                <label class="filter-checkbox-row" for="pref-app-updates">
+                  <input type="checkbox" id="pref-app-updates" />
+                  <span>Application activity logs</span>
+                </label>
+                <p class="notif-prefs-note">Preferences sync with your account.</p>
+              </div>
+              <div class="notif-feed-list" id="notifications-feed-list"></div>
+            </div>
           </div>
 
           <a href="/login" class="btn-nav-signin desktop-only" id="btn-nav-signin">Sign In</a>
@@ -142,9 +174,9 @@
           <h1 class="page-title">Saved Jobs</h1>
           <p class="page-subtitle" id="saved-summary-text">Loading your bookmarked openings...</p>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn-card-details" id="btn-clear-all-saved" style="display:none;">Clear all saved</button>
-          <a href="index.html" class="btn-primary-search" style="text-decoration:none;">Browse Open Jobs</a>
+        <div class="page-header-actions">
+          <button type="button" class="btn-danger-outline" id="btn-clear-all-saved" style="display:none;">Clear all saved</button>
+          <a href="index.html" class="btn-primary-action">Browse Open Jobs</a>
         </div>
       </div>
     </div>
@@ -156,6 +188,12 @@
         <h2 class="empty-title">Sign in to view saved jobs</h2>
         <p class="empty-desc">Your saved openings are stored in your Employura account.</p>
         <a href="/login" class="btn-empty-reset">Sign In</a>
+      </section>
+
+      <section class="empty-results-box" id="saved-error-state" style="display:none;">
+        <h2 class="empty-title">Unable to load saved jobs</h2>
+        <p class="empty-desc" id="saved-error-message">Please check your connection and try again.</p>
+        <button type="button" class="btn-empty-reset" id="btn-saved-retry">Retry</button>
       </section>
 
       <section class="live-jobs-list" id="saved-jobs-list" aria-label="Saved job openings"></section>
@@ -196,21 +234,65 @@
 
   <footer class="live-footer" role="contentinfo">
     <div class="platform-container">
-      <div class="footer-bottom-bar" style="border-top:none; padding-top:0;">
-        <div class="footer-copyright">&copy; 2026 Employura. All rights reserved.</div>
-        <div style="display:flex; gap:16px; flex-wrap:wrap;">
-          <a href="index.html" class="footer-nav-link">Find Jobs</a>
-          <a href="company.html" class="footer-nav-link">Companies</a>
-          <a href="applications.html" class="footer-nav-link">My Applications</a>
-          <a href="profile.html" class="footer-nav-link">Profile</a>
-          <button type="button" class="footer-btn-link" id="footer-btn-help">Help</button>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-brand" aria-label="Employura Home">
+            <span class="footer-brand-logo">
+              <img src="assets/favicon.svg" alt="" width="18" height="18" loading="lazy" />
+            </span>
+            <span class="footer-brand-name">Employura<span class="gold-dot">.</span></span>
+          </a>
+          <p class="footer-tagline">
+            Job discovery platform with upfront salary ranges, clear role requirements, and direct hiring team visibility.
+          </p>
         </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Explore</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html" class="footer-nav-link">Find Jobs</a></li>
+            <li><a href="company.html" class="footer-nav-link">Companies</a></li>
+            <li><a href="saved.html" class="footer-nav-link">Saved Jobs</a></li>
+            <li><a href="applications.html" class="footer-nav-link">My Applications</a></li>
+            <li><a href="profile.html" class="footer-nav-link">Candidate Profile</a></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-post-job">Post a Role</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Standards</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-charter">Hiring Charter</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-confidentiality">Candidate Confidentiality</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-escrow">Salary Transparency</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Account &amp; Support</h3>
+          <ul class="footer-nav-list">
+            <li><button type="button" class="footer-btn-link" id="footer-btn-signout">Sign Out</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-help">Help &amp; Contact</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-terms">Terms of Platform</button></li>
+            <li><button type="button" class="footer-btn-link" id="footer-btn-privacy">Privacy Policy</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div class="footer-copyright">&copy; 2026 Employura. All rights reserved.</div>
+        <button type="button" class="btn-back-to-top" id="btn-back-to-top" aria-label="Scroll back to top">
+          <span>Back to Top</span>
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
   </footer>
 
-  <script src="js/config.js?v=20261213"></script>
-  <script src="js/shared.js?v=20261213"></script>
-  <script src="js/saved-page.js?v=20261213"></script>
+  <script src="js/config.js?v=20261229"></script>
+  <script src="js/shared.js?v=20261229"></script>
+  <script src="js/saved-page.js?v=20261229"></script>
 </body>
 </html>

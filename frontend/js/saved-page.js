@@ -9,17 +9,23 @@
   if (!S) return;
 
   let savedJobs = [];
+  let isLoading = true;
+  let loadError = '';
   let currentDrawerJobId = null;
 
   const DOM = {
     list: document.getElementById('saved-jobs-list'),
     empty: document.getElementById('saved-empty-state'),
     authGate: document.getElementById('saved-auth-gate'),
+    errorBox: document.getElementById('saved-error-state'),
+    errorMsg: document.getElementById('saved-error-message'),
+    retryBtn: document.getElementById('btn-saved-retry'),
     summary: document.getElementById('saved-summary-text'),
     clearAllBtn: document.getElementById('btn-clear-all-saved')
   };
 
   async function init() {
+    renderSkeletons();
     await S.initSharedHeader({
       onCurrencyChange: () => {
         render();
@@ -31,38 +37,68 @@
       onAuthChange: () => loadSavedJobs()
     });
 
-    DOM.clearAllBtn?.addEventListener('click', async () => {
-      try {
-        await S.apiRequest('/api/saved-jobs', { method: 'DELETE' });
-        await S.hydrateAuthenticatedState();
-        savedJobs = [];
-        render();
-        S.showToast('Cleared all saved jobs', 'info');
-      } catch (err) {
-        S.showToast(err.message, 'info');
-      }
+    DOM.clearAllBtn?.addEventListener('click', () => {
+      if (savedJobs.length === 0) return;
+      S.openConfirmModal({
+        title: 'Clear all saved jobs?',
+        message: `Remove all ${savedJobs.length} bookmarked opening${savedJobs.length === 1 ? '' : 's'} from your saved list?`,
+        confirmLabel: 'Clear All Saved',
+        cancelLabel: 'Keep Saved',
+        destructive: true,
+        onConfirm: async () => {
+          await S.apiRequest('/api/saved-jobs', { method: 'DELETE' });
+          await S.hydrateAuthenticatedState();
+          savedJobs = [];
+          render();
+          S.showToast('Cleared all saved jobs', 'info');
+        }
+      });
     });
+
+    DOM.retryBtn?.addEventListener('click', loadSavedJobs);
 
     await loadSavedJobs();
   }
 
+  function renderSkeletons() {
+    if (!DOM.list) return;
+    DOM.list.style.display = 'flex';
+    if (DOM.empty) DOM.empty.style.display = 'none';
+    if (DOM.errorBox) DOM.errorBox.style.display = 'none';
+    DOM.list.innerHTML = Array.from({ length: 2 }).map(() => `
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-40"></div>
+        <div class="skeleton-line w-90"></div>
+      </div>
+    `).join('');
+  }
+
   async function loadSavedJobs() {
     if (!S.isAuthenticated()) {
+      isLoading = false;
       savedJobs = [];
       render();
       return;
     }
 
+    isLoading = true;
+    loadError = '';
+    renderSkeletons();
+
     try {
       const res = await S.apiRequest('/api/saved-jobs');
       savedJobs = Array.isArray(res.jobs) ? res.jobs : [];
+      isLoading = false;
       render();
     } catch (err) {
+      isLoading = false;
       if (err.status === 401) {
         savedJobs = [];
         render();
       } else {
-        S.showToast(err.message || 'Could not load saved jobs', 'info');
+        loadError = err.message || 'Could not load saved jobs right now.';
+        render();
       }
     }
   }
@@ -71,6 +107,7 @@
     if (!S.isAuthenticated()) {
       if (DOM.list) DOM.list.style.display = 'none';
       if (DOM.empty) DOM.empty.style.display = 'none';
+      if (DOM.errorBox) DOM.errorBox.style.display = 'none';
       if (DOM.clearAllBtn) DOM.clearAllBtn.style.display = 'none';
       if (DOM.authGate) DOM.authGate.style.display = 'block';
       if (DOM.summary) DOM.summary.textContent = 'Sign in to access your saved job openings.';
@@ -78,6 +115,23 @@
     }
 
     if (DOM.authGate) DOM.authGate.style.display = 'none';
+
+    if (isLoading) {
+      renderSkeletons();
+      return;
+    }
+
+    if (loadError) {
+      if (DOM.list) DOM.list.style.display = 'none';
+      if (DOM.empty) DOM.empty.style.display = 'none';
+      if (DOM.clearAllBtn) DOM.clearAllBtn.style.display = 'none';
+      if (DOM.errorBox) DOM.errorBox.style.display = 'block';
+      if (DOM.errorMsg) DOM.errorMsg.textContent = loadError;
+      if (DOM.summary) DOM.summary.textContent = 'Unable to load your saved jobs.';
+      return;
+    }
+
+    if (DOM.errorBox) DOM.errorBox.style.display = 'none';
     const appliedIds = S.getAppliedJobIds();
 
     if (DOM.summary) {
@@ -105,18 +159,24 @@
     savedJobs.forEach(job => {
       const isApplied = appliedIds.has(job.id);
       const expired = S.isJobExpired(job);
+      const verifiedCompany = S.isCompanyVerified(job);
+      const freshness = S.getJobFreshness(job);
       const salaryText = S.formatSalaryBand(job.salaryMin, job.salaryMax);
       const workModel = job.workModel || 'Flexible';
       const workModelClass = workModel.toLowerCase().includes('remote')
         ? 'remote'
         : (workModel.toLowerCase().includes('hybrid') ? 'hybrid' : '');
 
+      const skills = Array.isArray(job.skills) ? job.skills : [];
+      const shownSkills = skills.slice(0, 4);
+      const extraSkills = Math.max(0, skills.length - 4);
+
       const card = document.createElement('article');
       card.className = `live-job-card ${expired ? 'is-expired' : ''}`;
       card.innerHTML = `
         <div class="card-top-row">
           <div class="card-identity">
-            <div class="company-avatar-box" style="background:${S.escapeHtml(job.companyColor || '#122C51')}14; color:${S.escapeHtml(job.companyColor || '#122C51')}; border-color:${S.escapeHtml(job.companyColor || '#122C51')}30;" aria-hidden="true">
+            <div class="company-avatar-box" style="${S.getCompanyAvatarStyle(job.companyColor)}" aria-hidden="true">
               ${S.escapeHtml(job.companyLogoText || (job.company || 'CO').substring(0, 2).toUpperCase())}
             </div>
             <div class="card-heading-block">
@@ -125,7 +185,9 @@
               </h2>
               <div class="card-company-line">
                 <a href="${S.getCompanyProfileUrl(job.company)}" class="card-company-link">${S.escapeHtml(job.company)}</a>
+                ${verifiedCompany ? '<span class="badge-inline-status verified">Verified Company</span>' : ''}
                 ${expired ? '<span class="badge-inline-status expired">Expired</span>' : ''}
+                ${!expired && freshness.isFresh ? `<span class="badge-inline-status new-role">${S.escapeHtml(freshness.badge)}</span>` : ''}
                 ${isApplied ? '<span class="badge-inline-status applied">Applied</span>' : ''}
               </div>
             </div>
@@ -139,18 +201,22 @@
         </div>
 
         <div class="card-meta-strip">
-          <span class="card-meta-item">${S.escapeHtml(job.location)}</span>
+          <span class="card-meta-item">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            ${S.escapeHtml(job.location)}
+          </span>
           <span class="work-model-badge ${workModelClass}">${S.escapeHtml(workModel)}</span>
           <span class="card-meta-item">${S.escapeHtml(job.jobType || 'Full-Time')}</span>
           ${job.experience ? `<span class="card-meta-item">${S.escapeHtml(job.experience)}</span>` : ''}
-          <span class="card-meta-item">${S.escapeHtml(job.postedTime || 'Recently')}</span>
+          <span class="card-meta-item">${S.escapeHtml(freshness.label)}</span>
         </div>
 
         <p class="card-role-snippet">${S.escapeHtml(job.description || '')}</p>
 
         <div class="card-footer-row">
           <div class="card-skills-row">
-            ${(job.skills || []).slice(0, 4).map(s => `<span class="skill-tag">${S.escapeHtml(s)}</span>`).join('')}
+            ${shownSkills.map(s => `<span class="skill-tag">${S.escapeHtml(s)}</span>`).join('')}
+            ${extraSkills > 0 ? `<span class="skill-tag skill-tag-count">+${extraSkills}</span>` : ''}
           </div>
           <div class="card-action-btns">
             <button type="button" class="btn-card-details" data-action="details">View details</button>

@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Sign In — Employura</title>
-  <meta name="description" content="Sign in or create a candidate account on Employura.">
+  <meta name="description" content="Sign in or create an Employura account to discover open roles with transparent salary ranges, save jobs, and track applications.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 
-  <link rel="stylesheet" href="css/design-tokens.css?v=20261213">
-  <link rel="stylesheet" href="css/main.css?v=20261213">
-  <link rel="stylesheet" href="css/live-platform.css?v=20261213">
-  <link rel="stylesheet" href="css/auth.css?v=20261213">
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261229">
+  <link rel="stylesheet" href="css/main.css?v=20261229">
+  <link rel="stylesheet" href="css/live-platform.css?v=20261229">
+  <link rel="stylesheet" href="css/auth.css?v=20261229">
 </head>
 <body class="auth-page-body">
 
-  <a href="#main-content" class="skip-link">Skip to sign-in form</a>
+  <a href="#main-content" class="skip-link">Skip to account access form</a>
 
   <header class="site-header" role="banner">
     <div class="platform-container">
@@ -29,7 +29,7 @@
         </div>
 
         <div class="auth-header-note">
-          <span>Job Discovery &amp; Candidate Portal</span>
+          <span>Job Discovery &amp; Application Portal</span>
         </div>
       </div>
     </div>
@@ -38,27 +38,47 @@
   <main id="main-content" class="auth-stage-container">
     <div class="auth-layout-shell">
       <section class="auth-intro-panel" aria-label="About Employura">
-        <span class="auth-kicker">Candidate Access</span>
-        <h1 class="auth-intro-title">Verified roles with transparent compensation</h1>
-        <p class="auth-intro-copy">
-          Sign in to search live job openings, save roles across devices, manage your candidate profile, and track every application stage.
+        <span class="auth-kicker" id="auth-intro-kicker">Employura Portal</span>
+        <h1 class="auth-intro-title" id="auth-intro-title">Verified roles with upfront salary ranges</h1>
+        <p class="auth-intro-copy" id="auth-intro-copy">
+          Explore curated opportunities with transparent pay bands, save roles across devices, manage your candidate profile, and follow every application stage in one place.
         </p>
         <ul class="auth-highlights-list">
-          <li>Upfront salary bands with currency conversion</li>
-          <li>Direct application status tracking from submission to offer</li>
-          <li>Saved roles and profile skills persisted to your account</li>
+          <li>
+            <span class="auth-highlight-check" aria-hidden="true">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Upfront salary bands with live currency conversion</span>
+          </li>
+          <li>
+            <span class="auth-highlight-check" aria-hidden="true">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Direct application timeline from submission to offer</span>
+          </li>
+          <li>
+            <span class="auth-highlight-check" aria-hidden="true">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Saved jobs, skills profile, and team role posting in one account</span>
+          </li>
         </ul>
+        <div class="auth-trust-strip">
+          <span>Transparent compensation</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>No third-party profile brokering</span>
+        </div>
       </section>
 
       <div class="auth-card">
-        <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
-          <button type="button" class="auth-mode-tab active" id="tab-signin" role="tab" aria-selected="true">Sign In</button>
-          <button type="button" class="auth-mode-tab" id="tab-register" role="tab" aria-selected="false">Create Account</button>
+        <div class="auth-mode-tabs" role="tablist" aria-label="Choose sign in or create account">
+          <button type="button" class="auth-mode-tab active" id="tab-signin" role="tab" aria-selected="true" aria-controls="auth-login-form" tabindex="0">Sign In</button>
+          <button type="button" class="auth-mode-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="auth-login-form" tabindex="-1">Create Account</button>
         </div>
 
         <h2 class="auth-card-title" id="auth-card-title">Welcome back</h2>
         <p class="auth-card-subhead" id="auth-card-subhead">
-          Sign in to access the job board, saved roles, and your candidate profile.
+          Sign in to continue to your job board, saved roles, and application tracker.
         </p>
 
         <div class="auth-alert-banner" id="auth-alert-banner" role="alert" aria-live="assertive">
@@ -78,14 +98,15 @@
         <form id="auth-login-form" novalidate>
           <div class="auth-form-group" id="register-name-group" style="display:none;">
             <label class="auth-label" for="login-fullname">Full name</label>
-            <input type="text" id="login-fullname" class="auth-input-control" placeholder="e.g. Priya Nair" autocomplete="name" aria-describedby="name-error" />
-            <span class="auth-field-error" id="name-error" role="alert">Please enter your full name.</span>
+            <input type="text" id="login-fullname" class="auth-input-control" placeholder="e.g. Priya Nair" autocomplete="name" aria-describedby="name-hint" />
+            <p class="auth-field-hint" id="name-hint">Shown on your candidate profile and applications.</p>
+            <span class="auth-field-error" id="name-error" role="alert"></span>
           </div>
 
           <div class="auth-form-group">
             <label class="auth-label" for="login-email">Email address</label>
-            <input type="email" id="login-email" class="auth-input-control" placeholder="you@example.com" autocomplete="email" aria-describedby="email-error" required />
-            <span class="auth-field-error" id="email-error" role="alert">Please enter a valid email address.</span>
+            <input type="email" id="login-email" class="auth-input-control" placeholder="you@example.com" autocomplete="email" required />
+            <span class="auth-field-error" id="email-error" role="alert"></span>
           </div>
 
           <div class="auth-form-group">
@@ -94,10 +115,11 @@
               <button type="button" class="auth-forgot-link" id="link-forgot-password">Forgot password?</button>
             </div>
             <div class="auth-input-wrapper">
-              <input type="password" id="login-password" class="auth-input-control auth-input-password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="password-error" required />
+              <input type="password" id="login-password" class="auth-input-control auth-input-password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="password-hint" required />
               <button type="button" class="btn-toggle-password" id="btn-toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
-            <span class="auth-field-error" id="password-error" role="alert">Password must be at least 6 characters.</span>
+            <p class="auth-field-hint" id="password-hint">Use at least 6 characters.</p>
+            <span class="auth-field-error" id="password-error" role="alert"></span>
           </div>
 
           <label class="auth-checkbox-row" for="remember-me">
@@ -109,6 +131,11 @@
             <span id="auth-submit-label">Sign in</span>
           </button>
         </form>
+
+        <div class="auth-card-switch" id="auth-card-switch">
+          <span id="auth-switch-prompt">New to Employura?</span>
+          <button type="button" class="auth-switch-link" id="btn-auth-mode-switch">Create an account</button>
+        </div>
       </div>
     </div>
   </main>
@@ -118,7 +145,7 @@
       <div class="modal-header-row">
         <div>
           <h2 id="forgot-modal-title" class="modal-title">Reset Password</h2>
-          <p class="modal-subtitle">Request password recovery for your account.</p>
+          <p class="modal-subtitle">Request password recovery for your Employura account.</p>
         </div>
         <button type="button" class="btn-modal-close" id="btn-forgot-close" aria-label="Close password reset modal">&times;</button>
       </div>
@@ -128,11 +155,11 @@
       <form id="forgot-password-form" novalidate>
         <div class="auth-form-group">
           <label class="auth-label" for="forgot-email-input">Email address</label>
-          <input type="email" id="forgot-email-input" class="auth-input-control" placeholder="you@example.com" autocomplete="email" aria-describedby="forgot-email-error" required />
+          <input type="email" id="forgot-email-input" class="auth-input-control" placeholder="you@example.com" autocomplete="email" required />
           <span class="auth-field-error" id="forgot-email-error" role="alert"></span>
         </div>
         <button type="submit" class="btn-auth-submit" id="btn-forgot-submit">
-          <span>Check Recovery Availability</span>
+          <span>Request Password Reset</span>
         </button>
       </form>
     </div>
@@ -151,7 +178,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=20261213"></script>
-  <script src="js/auth.js?v=20261213"></script>
+  <script src="js/config.js?v=20261229"></script>
+  <script src="js/auth.js?v=20261229"></script>
 </body>
 </html>

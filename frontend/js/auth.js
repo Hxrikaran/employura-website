@@ -10,6 +10,7 @@
 
   let mode = 'signin'; // 'signin' | 'register'
   let lastFocused = null;
+  let activeModalTrap = null;
 
   function getApiUrl(path) {
     const base = (window.EMPLOYURA_CONFIG && window.EMPLOYURA_CONFIG.API_BASE_URL) || '';
@@ -56,12 +57,18 @@
   const DOM = {
     tabSignIn: document.getElementById('tab-signin'),
     tabRegister: document.getElementById('tab-register'),
+    introKicker: document.getElementById('auth-intro-kicker'),
+    introTitle: document.getElementById('auth-intro-title'),
+    introCopy: document.getElementById('auth-intro-copy'),
     cardTitle: document.getElementById('auth-card-title'),
     cardSubhead: document.getElementById('auth-card-subhead'),
     nameGroup: document.getElementById('register-name-group'),
     nameInput: document.getElementById('login-fullname'),
     nameError: document.getElementById('name-error'),
+    passwordHint: document.getElementById('password-hint'),
     submitLabel: document.getElementById('auth-submit-label'),
+    switchPrompt: document.getElementById('auth-switch-prompt'),
+    switchBtn: document.getElementById('btn-auth-mode-switch'),
 
     loginForm: document.getElementById('auth-login-form'),
     emailInput: document.getElementById('login-email'),
@@ -86,8 +93,20 @@
 
   async function init() {
     bindEvents();
+    applyInitialModeFromUrl();
     handleQueryNotices();
     await redirectIfAuthenticated();
+  }
+
+  function applyInitialModeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = (params.get('mode') || '').toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    if (urlMode === 'register' || urlMode === 'signup' || hash === '#register' || hash === '#signup') {
+      setMode('register', { skipFocus: true });
+    } else {
+      setMode('signin', { skipFocus: true });
+    }
   }
 
   function handleQueryNotices() {
@@ -119,45 +138,108 @@
     }
   }
 
-  function setMode(nextMode) {
+  function updatePasswordHint() {
+    if (!DOM.passwordHint || !DOM.passwordInput) return;
+    const len = DOM.passwordInput.value.length;
+    if (mode !== 'register') {
+      DOM.passwordHint.textContent = 'Enter your account password (minimum 6 characters).';
+      DOM.passwordHint.classList.remove('is-valid');
+      return;
+    }
+
+    if (len === 0) {
+      DOM.passwordHint.textContent = 'Use at least 6 characters for your account password.';
+      DOM.passwordHint.classList.remove('is-valid');
+    } else if (len < 6) {
+      const remaining = 6 - len;
+      DOM.passwordHint.textContent = `Add ${remaining} more character${remaining === 1 ? '' : 's'} (minimum 6).`;
+      DOM.passwordHint.classList.remove('is-valid');
+    } else {
+      DOM.passwordHint.textContent = 'Password length meets the minimum requirement (6+ characters).';
+      DOM.passwordHint.classList.add('is-valid');
+    }
+  }
+
+  function setMode(nextMode, options = {}) {
     mode = nextMode;
     clearErrors();
     const isReg = mode === 'register';
 
     DOM.tabSignIn?.classList.toggle('active', !isReg);
     DOM.tabSignIn?.setAttribute('aria-selected', !isReg ? 'true' : 'false');
+    DOM.tabSignIn?.setAttribute('tabindex', !isReg ? '0' : '-1');
+
     DOM.tabRegister?.classList.toggle('active', isReg);
     DOM.tabRegister?.setAttribute('aria-selected', isReg ? 'true' : 'false');
+    DOM.tabRegister?.setAttribute('tabindex', isReg ? '0' : '-1');
 
+    document.title = isReg ? 'Create Account — Employura' : 'Sign In — Employura';
+
+    if (DOM.introKicker) {
+      DOM.introKicker.textContent = isReg ? 'Get Started' : 'Employura Portal';
+    }
+    if (DOM.introTitle) {
+      DOM.introTitle.textContent = isReg
+        ? 'Start your search with upfront salary clarity'
+        : 'Verified roles with upfront salary ranges';
+    }
+    if (DOM.introCopy) {
+      DOM.introCopy.textContent = isReg
+        ? 'Create one Employura account to browse verified openings, save roles across devices, and track every application—or post roles for your team.'
+        : 'Sign in to explore curated opportunities with transparent pay bands, manage your candidate profile, and follow every application stage in one place.';
+    }
     if (DOM.nameGroup) DOM.nameGroup.style.display = isReg ? 'flex' : 'none';
-    if (DOM.cardTitle) DOM.cardTitle.textContent = isReg ? 'Create your account' : 'Welcome back';
+    if (DOM.cardTitle) DOM.cardTitle.textContent = isReg ? 'Welcome to Employura' : 'Welcome back';
     if (DOM.cardSubhead) {
       DOM.cardSubhead.textContent = isReg
-        ? 'Create an Employura account to browse jobs, save roles, and track applications.'
-        : 'Sign in to access the job board, saved roles, and your candidate profile.';
+        ? 'Create a free account to search open roles with upfront salaries, save jobs, track applications, or post team openings.'
+        : 'Sign in to access the job board, saved roles, your candidate profile, and application updates.';
     }
     if (DOM.submitLabel) DOM.submitLabel.textContent = isReg ? 'Create account' : 'Sign in';
     if (DOM.passwordInput) {
       DOM.passwordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      DOM.passwordInput.placeholder = isReg ? 'Create a password (6+ characters)' : 'Enter your password';
     }
     if (DOM.forgotLink) DOM.forgotLink.style.display = isReg ? 'none' : 'inline-flex';
+    if (DOM.switchPrompt) DOM.switchPrompt.textContent = isReg ? 'Already have an account?' : 'New to Employura?';
+    if (DOM.switchBtn) DOM.switchBtn.textContent = isReg ? 'Sign in' : 'Create an account';
+
+    updatePasswordHint();
+
+    if (!options.skipFocus) {
+      if (isReg && DOM.nameInput) DOM.nameInput.focus();
+      else if (!isReg && DOM.emailInput) DOM.emailInput.focus();
+    }
   }
 
   function validateEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).toLowerCase());
   }
 
+  function setFieldError(inputEl, errEl, msg, baseDescribedBy = '') {
+    if (!inputEl || !errEl) return;
+    if (msg) {
+      inputEl.classList.add('has-error');
+      inputEl.setAttribute('aria-invalid', 'true');
+      errEl.textContent = msg;
+      errEl.classList.add('show');
+      const ids = [baseDescribedBy, errEl.id].filter(Boolean).join(' ');
+      if (ids) inputEl.setAttribute('aria-describedby', ids);
+    } else {
+      inputEl.classList.remove('has-error');
+      inputEl.removeAttribute('aria-invalid');
+      errEl.textContent = '';
+      errEl.classList.remove('show');
+      if (baseDescribedBy) inputEl.setAttribute('aria-describedby', baseDescribedBy);
+      else inputEl.removeAttribute('aria-describedby');
+    }
+  }
+
   function clearErrors() {
     DOM.alertBanner?.classList.remove('show', 'is-info');
-    [DOM.nameInput, DOM.emailInput, DOM.passwordInput].forEach(el => {
-      if (el) {
-        el.classList.remove('has-error');
-        el.removeAttribute('aria-invalid');
-      }
-    });
-    [DOM.nameError, DOM.emailError, DOM.passwordError].forEach(el => {
-      if (el) el.classList.remove('show');
-    });
+    setFieldError(DOM.nameInput, DOM.nameError, '', 'name-hint');
+    setFieldError(DOM.emailInput, DOM.emailError, '', '');
+    setFieldError(DOM.passwordInput, DOM.passwordError, '', 'password-hint');
   }
 
   function showBanner(title, desc, tone = 'error') {
@@ -169,7 +251,7 @@
 
   function mapAuthErrorMessage(status, serverMsg, isRegister) {
     if (status === 401) {
-      return 'Incorrect email or password. Double-check your credentials and try again.';
+      return 'Incorrect email or password. Check your credentials or use "Forgot password?" if you need help signing in.';
     }
     if (status === 409) {
       return serverMsg || 'An account with this email already exists. Switch to Sign In instead.';
@@ -191,26 +273,38 @@
     let firstInvalid = null;
 
     if (mode === 'register' && fullName.length < 2) {
-      DOM.nameInput.classList.add('has-error');
-      DOM.nameInput.setAttribute('aria-invalid', 'true');
-      DOM.nameError.textContent = 'Please enter your full name (at least 2 characters).';
-      DOM.nameError.classList.add('show');
+      setFieldError(
+        DOM.nameInput,
+        DOM.nameError,
+        fullName
+          ? 'Full name must be at least 2 characters.'
+          : 'Please enter your full name so employers know who is applying.',
+        'name-hint'
+      );
       firstInvalid = firstInvalid || DOM.nameInput;
     }
 
     if (!email || !validateEmail(email)) {
-      DOM.emailInput.classList.add('has-error');
-      DOM.emailInput.setAttribute('aria-invalid', 'true');
-      DOM.emailError.textContent = email ? 'Please enter a valid email address.' : 'Please enter your email address.';
-      DOM.emailError.classList.add('show');
+      setFieldError(
+        DOM.emailInput,
+        DOM.emailError,
+        email
+          ? 'Enter a valid email address (for example, name@domain.com).'
+          : 'Please enter your email address.',
+        ''
+      );
       firstInvalid = firstInvalid || DOM.emailInput;
     }
 
     if (!password || password.length < 6) {
-      DOM.passwordInput.classList.add('has-error');
-      DOM.passwordInput.setAttribute('aria-invalid', 'true');
-      DOM.passwordError.textContent = password ? 'Password must be at least 6 characters.' : 'Please enter your password.';
-      DOM.passwordError.classList.add('show');
+      setFieldError(
+        DOM.passwordInput,
+        DOM.passwordError,
+        password
+          ? 'Password must be at least 6 characters.'
+          : 'Please enter your password.',
+        'password-hint'
+      );
       firstInvalid = firstInvalid || DOM.passwordInput;
     }
 
@@ -247,32 +341,42 @@
 
       persistSession(data.token, data.user, remember);
 
-      if (DOM.submitLabel) DOM.submitLabel.textContent = 'Signed in — Redirecting...';
-      DOM.submitBtn.style.background = 'var(--color-teal)';
+      if (DOM.submitLabel) {
+        DOM.submitLabel.textContent = mode === 'register' ? 'Account created — Redirecting...' : 'Signed in — Redirecting...';
+      }
+      DOM.submitBtn.classList.remove('loading');
+      DOM.submitBtn.classList.add('is-success');
 
       window.location.replace(getSafeRedirectTarget());
     } catch (err) {
-      DOM.submitBtn.classList.remove('loading');
+      DOM.submitBtn.classList.remove('loading', 'is-success');
       DOM.submitBtn.disabled = false;
-      DOM.submitBtn.style.background = '';
       if (DOM.submitLabel) DOM.submitLabel.textContent = mode === 'register' ? 'Create account' : 'Sign in';
 
       const isNetworkError = err instanceof TypeError;
       const description = isNetworkError
         ? 'Could not reach the Employura API server. Confirm the backend server is running and try again.'
         : err.message;
-      showBanner(mode === 'register' ? 'Registration failed' : 'Sign-in failed', description, 'error');
+      showBanner(mode === 'register' ? 'Could not create account' : 'Could not sign in', description, 'error');
     }
+  }
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    return Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null || el === document.activeElement);
   }
 
   function openForgotModal() {
     if (!DOM.forgotModal) return;
     lastFocused = document.activeElement;
+    activeModalTrap = DOM.forgotModal;
     if (DOM.forgotAlert) DOM.forgotAlert.style.display = 'none';
-    if (DOM.forgotEmailError) DOM.forgotEmailError.classList.remove('show');
+    setFieldError(DOM.forgotEmailInput, DOM.forgotEmailError, '', '');
     if (DOM.forgotEmailInput) {
-      DOM.forgotEmailInput.classList.remove('has-error');
-      DOM.forgotEmailInput.value = DOM.emailInput ? DOM.emailInput.value : '';
+      const candidate = DOM.emailInput ? DOM.emailInput.value.trim() : '';
+      DOM.forgotEmailInput.value = validateEmail(candidate) ? candidate : '';
     }
     DOM.forgotModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -281,6 +385,7 @@
 
   function closeForgotModal() {
     DOM.forgotModal?.classList.remove('open');
+    activeModalTrap = null;
     document.body.style.overflow = '';
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
   }
@@ -289,17 +394,12 @@
     e.preventDefault();
     const email = DOM.forgotEmailInput.value.trim();
     if (!validateEmail(email)) {
-      DOM.forgotEmailInput.classList.add('has-error');
-      if (DOM.forgotEmailError) {
-        DOM.forgotEmailError.textContent = 'Please enter a valid email address.';
-        DOM.forgotEmailError.classList.add('show');
-      }
+      setFieldError(DOM.forgotEmailInput, DOM.forgotEmailError, 'Please enter a valid email address.', '');
       DOM.forgotEmailInput.focus();
       return;
     }
 
-    DOM.forgotEmailInput.classList.remove('has-error');
-    if (DOM.forgotEmailError) DOM.forgotEmailError.classList.remove('show');
+    setFieldError(DOM.forgotEmailInput, DOM.forgotEmailError, '', '');
     if (DOM.forgotAlert) DOM.forgotAlert.style.display = 'none';
     if (DOM.forgotSubmitBtn) DOM.forgotSubmitBtn.disabled = true;
 
@@ -315,7 +415,7 @@
           DOM.forgotAlert.style.display = 'block';
           DOM.forgotAlert.classList.toggle('is-warning', resp.status === 501);
           DOM.forgotAlert.innerHTML = `
-            <strong>${resp.status === 501 ? 'Setup required for email reset' : 'Unable to process request'}</strong>
+            <strong>${resp.status === 501 ? 'Email recovery is not configured on this server' : 'Unable to process request'}</strong>
             <span>${escapeHtml(data.error || 'Password recovery is unavailable right now.')}</span>
           `;
           return;
@@ -327,7 +427,7 @@
         DOM.forgotAlert.style.display = 'block';
         DOM.forgotAlert.classList.remove('is-warning');
         DOM.forgotAlert.innerHTML = `
-          <strong>Request Received</strong>
+          <strong>Request received</strong>
           <span>${escapeHtml(data.message)}</span>
         `;
       }
@@ -352,12 +452,13 @@
       modal.className = 'forgot-modal-backdrop';
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'auth-info-modal-title');
       document.body.appendChild(modal);
     }
     modal.innerHTML = `
       <div class="forgot-modal-card">
         <div class="modal-header-row">
-          <h2 class="modal-title">${escapeHtml(title)}</h2>
+          <h2 class="modal-title" id="auth-info-modal-title">${escapeHtml(title)}</h2>
           <button type="button" class="btn-modal-close" id="btn-auth-info-close" aria-label="Close modal">&times;</button>
         </div>
         <div class="auth-info-body">
@@ -369,10 +470,12 @@
       </div>
     `;
     modal.classList.add('open');
+    activeModalTrap = modal;
     document.body.style.overflow = 'hidden';
 
     const close = () => {
       modal.classList.remove('open');
+      activeModalTrap = null;
       document.body.style.overflow = '';
       if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     };
@@ -394,6 +497,21 @@
   function bindEvents() {
     DOM.tabSignIn?.addEventListener('click', () => setMode('signin'));
     DOM.tabRegister?.addEventListener('click', () => setMode('register'));
+    DOM.switchBtn?.addEventListener('click', () => {
+      setMode(mode === 'signin' ? 'register' : 'signin');
+    });
+
+    [DOM.tabSignIn, DOM.tabRegister].forEach(tab => {
+      tab?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = mode === 'signin' ? 'register' : 'signin';
+          setMode(next, { skipFocus: true });
+          (next === 'register' ? DOM.tabRegister : DOM.tabSignIn)?.focus();
+        }
+      });
+    });
+
     DOM.loginForm?.addEventListener('submit', handleSubmit);
 
     DOM.togglePasswordBtn?.addEventListener('click', () => {
@@ -417,29 +535,48 @@
         const infoModal = document.getElementById('auth-info-modal');
         if (infoModal?.classList.contains('open')) {
           infoModal.classList.remove('open');
+          activeModalTrap = null;
           document.body.style.overflow = '';
           if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+        }
+        return;
+      }
+
+      if (e.key === 'Tab' && activeModalTrap) {
+        const focusable = getFocusableElements(activeModalTrap);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
         }
       }
     });
 
     [
-      [DOM.nameInput, DOM.nameError],
-      [DOM.emailInput, DOM.emailError],
-      [DOM.passwordInput, DOM.passwordError]
-    ].forEach(([input, err]) => {
+      [DOM.nameInput, DOM.nameError, 'name-hint'],
+      [DOM.emailInput, DOM.emailError, ''],
+      [DOM.passwordInput, DOM.passwordError, 'password-hint']
+    ].forEach(([input, err, baseHint]) => {
       input?.addEventListener('input', () => {
-        input.classList.remove('has-error');
-        input.removeAttribute('aria-invalid');
-        err?.classList.remove('show');
+        setFieldError(input, err, '', baseHint);
+        if (input === DOM.passwordInput) updatePasswordHint();
       });
+    });
+
+    DOM.forgotEmailInput?.addEventListener('input', () => {
+      setFieldError(DOM.forgotEmailInput, DOM.forgotEmailError, '', '');
     });
 
     document.getElementById('auth-footer-btn-charter')?.addEventListener('click', () => {
       showInfoModal('Employura Hiring Charter', '<p>Roles include upfront salary ranges, active headcount verification, and direct hiring team visibility.</p>');
     });
     document.getElementById('auth-footer-btn-confidentiality')?.addEventListener('click', () => {
-      showInfoModal('Candidate Confidentiality', '<p>Your profile is never brokered to third-party lead lists.</p>');
+      showInfoModal('Candidate Confidentiality', '<p>Your profile is never brokered to third-party lead lists and is shared only with roles you apply to.</p>');
     });
     document.getElementById('auth-footer-btn-help')?.addEventListener('click', () => {
       showInfoModal('Help & Support', '<p>Contact support at <strong>support@employura.com</strong> for assistance with your account or applications.</p>');

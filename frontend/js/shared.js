@@ -64,6 +64,35 @@
     }
   }
 
+  /**
+   * Computes a WCAG AA compliant inline style for company avatar badges.
+   * Bright brand colors (e.g. gold/amber) keep their subtle tint & border while
+   * darkening foreground text so initials remain high-contrast.
+   */
+  function getCompanyAvatarStyle(rawHex) {
+    const hex = /^#[0-9a-f]{6}$/i.test(String(rawHex || '').trim()) ? String(rawHex).trim() : '#122C51';
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+
+    const toLinear = (c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+
+    let fg = hex;
+    if (lum > 0.16) {
+      const factor = lum > 0.32 ? 0.42 : 0.62;
+      const dr = Math.round(r * factor);
+      const dg = Math.round(g * factor);
+      const db = Math.round(b * factor);
+      fg = `rgb(${dr}, ${dg}, ${db})`;
+    }
+
+    return `background:rgba(${r}, ${g}, ${b}, 0.11); color:${fg}; border-color:rgba(${r}, ${g}, ${b}, 0.28);`;
+  }
+
   // ── HTTP CLIENT & AUTH STORAGE ──
   function getLoginPageUrl(query = '') {
     const isFile = window.location.protocol === 'file:';
@@ -123,7 +152,6 @@
   }
 
   function redirectToLogin(reason = '') {
-    const isFile = window.location.protocol === 'file:';
     const currentFile = window.location.pathname.split('/').pop() || 'index.html';
     if (currentFile === 'login' || currentFile === 'login.html' || currentFile === 'signin') return;
 
@@ -335,7 +363,7 @@
 
   async function toggleSavedJob(jobId) {
     if (!isAuthenticated()) {
-      showToast('Please <a href="/login" style="font-weight:700;">sign in</a> to save jobs to your account.', 'info');
+      showToast('Please <a href="/login">sign in</a> to save jobs to your account.', 'info');
       return null;
     }
 
@@ -474,7 +502,7 @@
 
     if (prefJob) prefJob.checked = Boolean(prefs.jobAlerts);
     if (prefApp) prefApp.checked = Boolean(prefs.applicationUpdates);
-    if (clearBtn) clearBtn.style.display = items.length > 0 ? 'inline-block' : 'none';
+    if (clearBtn) clearBtn.style.display = items.length > 0 ? 'inline-flex' : 'none';
     if (noteEl) {
       noteEl.textContent = isAuthenticated()
         ? 'Alert preferences and activity are synced with your account.'
@@ -506,6 +534,15 @@
         </div>
       `;
     }).join('');
+  }
+
+  function closeNotificationsPanel() {
+    const panel = document.getElementById('notifications-panel');
+    const btn = document.getElementById('btn-nav-notifications');
+    if (panel && panel.classList.contains('open')) {
+      panel.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
   }
 
   function initNotificationsUI() {
@@ -743,7 +780,7 @@
         <form id="report-job-form" novalidate>
           <div class="modal-form-group">
             <label class="modal-form-label" for="report-reason">Reason for reporting *</label>
-            <select id="report-reason" class="modal-form-input" required>
+            <select id="report-reason" class="modal-form-select" required>
               <option value="">Select a reason...</option>
               <option value="Expired or filled position">Expired or already filled position</option>
               <option value="Inaccurate salary information">Inaccurate salary range or compensation</option>
@@ -765,6 +802,12 @@
     `;
 
     document.getElementById('btn-modal-close-report').addEventListener('click', closeModal);
+    document.getElementById('report-reason').addEventListener('change', (e) => {
+      e.target.classList.remove('input-invalid');
+      e.target.removeAttribute('aria-invalid');
+      document.getElementById('report-reason-err')?.classList.remove('visible');
+    });
+
     document.getElementById('report-job-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const reasonEl = document.getElementById('report-reason');
@@ -775,6 +818,7 @@
 
       if (!reason) {
         reasonEl.classList.add('input-invalid');
+        reasonEl.setAttribute('aria-invalid', 'true');
         if (errEl) {
           errEl.textContent = 'Please choose a reason for reporting this job.';
           errEl.classList.add('visible');
@@ -804,7 +848,50 @@
       }
     });
 
-    openModal();
+    openModal('report-modal-title');
+  }
+
+  // ── SHARED CONFIRMATION MODAL ──
+  function openConfirmModal({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', destructive = true, onConfirm }) {
+    const container = document.getElementById('modal-container');
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="modal-box-card modal-box-card--compact" role="document">
+        <div class="modal-header-row">
+          <div>
+            <h2 class="modal-title" id="confirm-modal-title">${escapeHtml(title)}</h2>
+            <p class="modal-subtitle">${escapeHtml(message)}</p>
+          </div>
+          <button type="button" class="btn-modal-close" id="btn-modal-close-confirm" aria-label="Close confirmation dialog">&times;</button>
+        </div>
+
+        <div class="modal-info-footer">
+          <button type="button" class="btn-secondary-action" id="btn-confirm-cancel">${escapeHtml(cancelLabel)}</button>
+          <button type="button" class="${destructive ? 'btn-danger-solid' : 'btn-primary-action'}" id="btn-confirm-proceed">${escapeHtml(confirmLabel)}</button>
+        </div>
+      </div>
+    `;
+
+    const proceedBtn = document.getElementById('btn-confirm-proceed');
+    document.getElementById('btn-modal-close-confirm').addEventListener('click', closeModal);
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeModal);
+    proceedBtn.addEventListener('click', async () => {
+      proceedBtn.disabled = true;
+      proceedBtn.textContent = 'Processing...';
+      try {
+        if (typeof onConfirm === 'function') {
+          await onConfirm();
+        }
+        closeModal();
+      } catch (err) {
+        proceedBtn.disabled = false;
+        proceedBtn.textContent = confirmLabel;
+        showToast(err.message || 'Action could not be completed', 'info');
+      }
+    });
+
+    openModal('confirm-modal-title');
   }
 
   // ── SHARED JOB DETAIL DRAWER ──
@@ -815,6 +902,7 @@
     const applyBtn = document.getElementById('btn-drawer-apply');
     const saveBtn = document.getElementById('btn-drawer-save');
     if (!job || !backdrop || !drawer || !body) return;
+    closeNotificationsPanel();
 
     addRecentlyViewed(job.id);
     if (typeof callbacks.onViewed === 'function') callbacks.onViewed(job.id);
@@ -853,10 +941,12 @@
         <h2 class="drawer-title" id="drawer-job-title">${escapeHtml(job.title)}</h2>
         <div class="drawer-company-lead">
           <a href="${getCompanyProfileUrl(job.company)}" class="drawer-company-link">${escapeHtml(job.company)}</a>
-          &bull; ${escapeHtml(job.location)}
-          &bull; ${escapeHtml(freshness.label)}
+          <span aria-hidden="true">&bull;</span>
+          <span>${escapeHtml(job.location)}</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>${escapeHtml(freshness.label)}</span>
         </div>
-        <div style="margin-top:8px;">
+        <div class="drawer-report-row">
           <button type="button" class="btn-report-inline" id="btn-drawer-report" ${reported ? 'disabled' : ''}>
             <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
@@ -868,7 +958,7 @@
       </div>
 
       ${expired ? `
-        <div class="feed-notice-banner" style="margin-bottom:16px;">
+        <div class="form-alert-error" role="status">
           <span>This job posting has expired or been marked closed. Applications are disabled.</span>
         </div>
       ` : ''}
@@ -954,6 +1044,8 @@
       ` : ''}
     `;
 
+    body.scrollTop = 0;
+
     body.querySelectorAll('[data-sim-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const nextJob = allJobs.find(j => j.id === btn.dataset.simId);
@@ -1021,9 +1113,15 @@
   }
 
   // ── SHARED MODAL OPEN/CLOSE ──
-  function openModal() {
+  function openModal(labelledById = '') {
     const backdrop = document.getElementById('modal-backdrop');
     if (!backdrop) return;
+    closeNotificationsPanel();
+    if (labelledById) {
+      backdrop.setAttribute('aria-labelledby', labelledById);
+    } else {
+      backdrop.removeAttribute('aria-labelledby');
+    }
     backdrop.classList.add('open');
     document.body.style.overflow = 'hidden';
     activateOverlayFocus(backdrop);
@@ -1031,7 +1129,10 @@
 
   function closeModal() {
     const backdrop = document.getElementById('modal-backdrop');
-    if (backdrop) backdrop.classList.remove('open');
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.removeAttribute('aria-labelledby');
+    }
     document.body.style.overflow = '';
     restoreOverlayFocus();
   }
@@ -1057,7 +1158,7 @@
           <button type="button" class="btn-modal-close" id="btn-modal-close-apply" aria-label="Close application modal">&times;</button>
         </div>
 
-        <div id="apply-server-error" class="feed-notice-banner" style="display:none; margin-bottom:14px;" role="alert"></div>
+        <div id="apply-server-error" class="form-alert-error" style="display:none;" role="alert"></div>
 
         <form id="apply-submit-form" novalidate>
           <div class="modal-form-group">
@@ -1081,6 +1182,7 @@
           <div class="modal-form-group">
             <label class="modal-form-label" for="apply-resume">Resume / CV File (optional)</label>
             <input type="file" id="apply-resume" class="modal-form-input" accept=".pdf,.doc,.docx" />
+            <p class="modal-form-hint">Attaches the filename to your application submission.</p>
           </div>
 
           <div class="modal-form-group">
@@ -1197,7 +1299,7 @@
               </svg>
             </div>
             <h2 class="modal-title" id="apply-modal-title">Application Submitted</h2>
-            <p class="modal-subtitle" style="margin:8px 0 12px; font-size:0.96rem;">
+            <p class="modal-subtitle">
               Your application for <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong> has been saved.
             </p>
             <div class="modal-success-actions">
@@ -1223,7 +1325,7 @@
       }
     });
 
-    openModal();
+    openModal('apply-modal-title');
   }
 
   // ── SHARED POST A JOB MODAL (REAL API) ──
@@ -1241,24 +1343,24 @@
           <button type="button" class="btn-modal-close" id="btn-modal-close-post" aria-label="Close post job modal">&times;</button>
         </div>
 
-        <div id="post-server-error" class="feed-notice-banner" style="display:none; margin-bottom:14px;" role="alert"></div>
+        <div id="post-server-error" class="form-alert-error" style="display:none;" role="alert"></div>
 
         <form id="post-job-form" novalidate>
           <div class="modal-form-group">
             <label class="modal-form-label" for="post-job-title">Job Title *</label>
-            <input type="text" id="post-job-title" class="modal-form-input" placeholder="e.g. Senior Frontend Engineer" required />
+            <input type="text" id="post-job-title" class="modal-form-input" placeholder="e.g. Senior Frontend Engineer" aria-describedby="post-title-err" required />
             <span class="field-error-text" id="post-title-err" role="alert"></span>
           </div>
 
           <div class="modal-form-grid-2col">
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-company">Company *</label>
-              <input type="text" id="post-company" class="modal-form-input" placeholder="e.g. Kestrel Studio" required />
+              <input type="text" id="post-company" class="modal-form-input" placeholder="e.g. Kestrel Studio" aria-describedby="post-company-err" required />
               <span class="field-error-text" id="post-company-err" role="alert"></span>
             </div>
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-location">Location *</label>
-              <input type="text" id="post-location" class="modal-form-input" placeholder="e.g. Remote or New York, NY" required />
+              <input type="text" id="post-location" class="modal-form-input" placeholder="e.g. Remote or New York, NY" aria-describedby="post-location-err" required />
               <span class="field-error-text" id="post-location-err" role="alert"></span>
             </div>
           </div>
@@ -1266,7 +1368,7 @@
           <div class="modal-form-grid-2col">
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-dept">Category</label>
-              <select id="post-dept" class="modal-form-input">
+              <select id="post-dept" class="modal-form-select">
                 <option value="Engineering">Engineering</option>
                 <option value="Design & Creative">Design &amp; Creative</option>
                 <option value="Product">Product</option>
@@ -1277,7 +1379,7 @@
             </div>
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-workmodel">Work Model</label>
-              <select id="post-workmodel" class="modal-form-input">
+              <select id="post-workmodel" class="modal-form-select">
                 <option value="Remote">Remote</option>
                 <option value="Hybrid">Hybrid</option>
                 <option value="On-site">On-site</option>
@@ -1288,11 +1390,12 @@
           <div class="modal-form-grid-2col">
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-sal-min">Min Base Pay (USD) *</label>
-              <input type="number" id="post-sal-min" class="modal-form-input" value="160000" min="0" required />
+              <input type="number" id="post-sal-min" class="modal-form-input" placeholder="e.g. 160000" min="0" aria-describedby="post-sal-min-err" required />
+              <span class="field-error-text" id="post-sal-min-err" role="alert"></span>
             </div>
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-sal-max">Max Base Pay (USD) *</label>
-              <input type="number" id="post-sal-max" class="modal-form-input" value="210000" min="0" required />
+              <input type="number" id="post-sal-max" class="modal-form-input" placeholder="e.g. 210000" min="0" aria-describedby="post-salary-err" required />
               <span class="field-error-text" id="post-salary-err" role="alert"></span>
             </div>
           </div>
@@ -1304,7 +1407,7 @@
 
           <div class="modal-form-group">
             <label class="modal-form-label" for="post-desc">Role Description *</label>
-            <textarea id="post-desc" class="modal-form-textarea" placeholder="Describe core responsibilities and team context..." required></textarea>
+            <textarea id="post-desc" class="modal-form-textarea" placeholder="Describe core responsibilities and team context (10+ characters)..." aria-describedby="post-desc-err" required></textarea>
             <span class="field-error-text" id="post-desc-err" role="alert"></span>
           </div>
 
@@ -1317,39 +1420,85 @@
 
     document.getElementById('btn-modal-close-post').addEventListener('click', closeModal);
 
+    const fields = [
+      ['post-job-title', 'post-title-err'],
+      ['post-company', 'post-company-err'],
+      ['post-location', 'post-location-err'],
+      ['post-sal-min', 'post-sal-min-err'],
+      ['post-sal-max', 'post-salary-err'],
+      ['post-desc', 'post-desc-err']
+    ];
+
+    function setPostFieldError(inputId, errId, msg) {
+      const inputEl = document.getElementById(inputId);
+      const errEl = document.getElementById(errId);
+      if (inputEl) {
+        inputEl.classList.toggle('input-invalid', Boolean(msg));
+        if (msg) inputEl.setAttribute('aria-invalid', 'true');
+        else inputEl.removeAttribute('aria-invalid');
+      }
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.toggle('visible', Boolean(msg));
+      }
+    }
+
+    fields.forEach(([inputId, errId]) => {
+      document.getElementById(inputId)?.addEventListener('input', () => setPostFieldError(inputId, errId, ''));
+    });
+
     document.getElementById('post-job-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const title = document.getElementById('post-job-title').value.trim();
-      const company = document.getElementById('post-company').value.trim();
-      const location = document.getElementById('post-location').value.trim();
-      const salaryMin = Number(document.getElementById('post-sal-min').value);
-      const salaryMax = Number(document.getElementById('post-sal-max').value);
-      const description = document.getElementById('post-desc').value.trim();
+      const titleEl = document.getElementById('post-job-title');
+      const companyEl = document.getElementById('post-company');
+      const locationEl = document.getElementById('post-location');
+      const salMinEl = document.getElementById('post-sal-min');
+      const salMaxEl = document.getElementById('post-sal-max');
+      const descEl = document.getElementById('post-desc');
+
+      const title = titleEl.value.trim();
+      const company = companyEl.value.trim();
+      const location = locationEl.value.trim();
+      const rawSalMin = salMinEl.value.trim();
+      const rawSalMax = salMaxEl.value.trim();
+      const salaryMin = rawSalMin === '' ? NaN : Number(rawSalMin);
+      const salaryMax = rawSalMax === '' ? NaN : Number(rawSalMax);
+      const description = descEl.value.trim();
       const submitBtn = document.getElementById('btn-post-submit');
       const serverErrEl = document.getElementById('post-server-error');
       if (serverErrEl) serverErrEl.style.display = 'none';
 
-      let valid = true;
-      const showErr = (id, msg) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.textContent = msg;
-          el.classList.toggle('visible', Boolean(msg));
-        }
-      };
+      let firstInvalid = null;
 
-      showErr('post-title-err', title ? '' : 'Job title is required.');
-      if (!title) valid = false;
-      showErr('post-company-err', company ? '' : 'Company name is required.');
-      if (!company) valid = false;
-      showErr('post-location-err', location ? '' : 'Location is required.');
-      if (!location) valid = false;
-      showErr('post-salary-err', salaryMax >= salaryMin ? '' : 'Max salary must be greater than or equal to min salary.');
-      if (salaryMax < salaryMin) valid = false;
-      showErr('post-desc-err', description.length >= 10 ? '' : 'Please enter a brief role description (at least 10 characters).');
-      if (description.length < 10) valid = false;
+      if (!title) {
+        setPostFieldError('post-job-title', 'post-title-err', 'Job title is required.');
+        firstInvalid = firstInvalid || titleEl;
+      }
+      if (!company) {
+        setPostFieldError('post-company', 'post-company-err', 'Company name is required.');
+        firstInvalid = firstInvalid || companyEl;
+      }
+      if (!location) {
+        setPostFieldError('post-location', 'post-location-err', 'Location is required.');
+        firstInvalid = firstInvalid || locationEl;
+      }
+      if (Number.isNaN(salaryMin) || salaryMin < 0) {
+        setPostFieldError('post-sal-min', 'post-sal-min-err', 'Enter a minimum salary (0 or higher).');
+        firstInvalid = firstInvalid || salMinEl;
+      }
+      if (Number.isNaN(salaryMax) || (!Number.isNaN(salaryMin) && salaryMax < salaryMin)) {
+        setPostFieldError('post-sal-max', 'post-salary-err', 'Max salary must be greater than or equal to min salary.');
+        firstInvalid = firstInvalid || salMaxEl;
+      }
+      if (description.length < 10) {
+        setPostFieldError('post-desc', 'post-desc-err', 'Please enter a brief role description (at least 10 characters).');
+        firstInvalid = firstInvalid || descEl;
+      }
 
-      if (!valid) return;
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Publishing...';
@@ -1385,7 +1534,7 @@
       }
     });
 
-    openModal();
+    openModal('post-modal-title');
   }
 
   // ── FOOTER INFO MODALS ──
@@ -1398,15 +1547,15 @@
         <div class="modal-header-row">
           <div>
             ${badge ? `<span class="badge-inline-status verified" style="margin-bottom:6px;">${escapeHtml(badge)}</span>` : ''}
-            <h2 class="modal-title">${escapeHtml(title)}</h2>
+            <h2 class="modal-title" id="info-modal-title">${escapeHtml(title)}</h2>
             ${subtitle ? `<p class="modal-subtitle">${escapeHtml(subtitle)}</p>` : ''}
           </div>
           <button type="button" class="btn-modal-close" id="btn-modal-close-info" aria-label="Close dialog">&times;</button>
         </div>
-        <div style="font-size:0.94rem; line-height:1.6; color:var(--color-text-body); max-height:60vh; overflow-y:auto;">
+        <div class="modal-info-body">
           ${contentHtml}
         </div>
-        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--color-border-subtle); display:flex; justify-content:flex-end;">
+        <div class="modal-info-footer">
           <button type="button" class="btn-primary-search" id="btn-modal-close-info-action">Close</button>
         </div>
       </div>
@@ -1414,7 +1563,7 @@
 
     document.getElementById('btn-modal-close-info').addEventListener('click', closeModal);
     document.getElementById('btn-modal-close-info-action').addEventListener('click', closeModal);
-    openModal();
+    openModal('info-modal-title');
   }
 
   function bindFooterInfoModals() {
@@ -1549,6 +1698,13 @@
           mobileToggle.setAttribute('aria-expanded', 'false');
         }
       });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1080 && mobilePanel.classList.contains('open')) {
+          mobilePanel.classList.remove('open');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
     }
 
     const triggerPost = () => {
@@ -1582,6 +1738,7 @@
     getApiUrl,
     apiRequest,
     escapeHtml,
+    getCompanyAvatarStyle,
     getAuthToken,
     setAuthSession,
     clearAuthSession,
@@ -1619,6 +1776,7 @@
     fetchJobById,
     showToast,
     openReportJobModal,
+    openConfirmModal,
     openJobDrawer,
     closeJobDrawer,
     openApplyModal,

@@ -19,20 +19,18 @@
   let activeDrawerJobId = null;
 
   async function init() {
-    await Promise.all([
-      S.initSharedHeader({
-        onCurrencyChange: () => {
-          if (activeCompanyData) renderCompanyProfile(activeCompanyData);
-          if (activeDrawerJobId && document.getElementById('job-detail-drawer')?.classList.contains('open')) {
-            const job = activeCompanyData?.jobs?.find(j => j.id === activeDrawerJobId);
-            if (job) openDrawer(job);
-          }
-        },
-        onAuthChange: () => loadView()
-      }),
-      loadView()
-    ]);
-    if (activeCompanyData) renderCompanyProfile(activeCompanyData);
+    await S.initSharedHeader({
+      onCurrencyChange: () => {
+        if (activeCompanyData) renderCompanyProfile(activeCompanyData);
+        if (activeDrawerJobId && document.getElementById('job-detail-drawer')?.classList.contains('open')) {
+          const job = activeCompanyData?.jobs?.find(j => j.id === activeDrawerJobId);
+          if (job) openDrawer(job);
+        }
+      },
+      onAuthChange: () => loadView()
+    });
+
+    await loadView();
   }
 
   async function loadView() {
@@ -47,6 +45,7 @@
   }
 
   async function loadDirectory() {
+    activeCompanyData = null;
     if (DOM.title) DOM.title.textContent = 'Hiring Companies';
     if (DOM.subtitle) DOM.subtitle.textContent = 'Select a company to view its open roles and hiring details.';
     if (DOM.backBtn) {
@@ -72,20 +71,21 @@
         <div class="company-directory-grid">
           ${companies.map(c => `
             <a href="${S.getCompanyProfileUrl(c.name)}" class="company-directory-card">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <div class="company-avatar-box" style="background:${S.escapeHtml(c.color)}14; color:${S.escapeHtml(c.color)}; border-color:${S.escapeHtml(c.color)}30;">
+              <div class="company-dir-top">
+                <div class="company-avatar-box" style="${S.getCompanyAvatarStyle(c.color)}" aria-hidden="true">
                   ${S.escapeHtml(c.logoText)}
                 </div>
                 <div>
-                  <div style="font-weight:700; font-size:1.02rem; color:var(--color-text-primary);">${S.escapeHtml(c.name)}</div>
-                  <div style="font-size:0.84rem; color:var(--color-text-secondary);">${c.openRoles} open role${c.openRoles === 1 ? '' : 's'}</div>
+                  <h2 class="company-dir-name">${S.escapeHtml(c.name)}</h2>
+                  <div class="company-dir-roles">${c.openRoles} open role${c.openRoles === 1 ? '' : 's'}</div>
                 </div>
               </div>
-              <div style="font-size:0.84rem; color:var(--color-text-secondary);">
-                ${S.escapeHtml((c.departments || []).join(', '))}
+              <div class="company-dir-depts">
+                ${S.escapeHtml((c.departments || []).join(', ') || 'General')}
               </div>
-              <div style="font-size:0.82rem; color:var(--color-text-muted);">
-                ${S.escapeHtml((c.locations || []).slice(0, 2).join(' • '))}
+              <div class="company-dir-footer">
+                <span>${S.escapeHtml((c.locations || []).slice(0, 2).join(' • ') || 'Location flexible')}</span>
+                <span class="company-dir-cta">View roles &rarr;</span>
               </div>
             </a>
           `).join('')}
@@ -96,8 +96,10 @@
         <div class="empty-results-box">
           <h2 class="empty-title">Unable to load companies</h2>
           <p class="empty-desc">${S.escapeHtml(err.message)}</p>
+          <button type="button" class="btn-empty-reset" id="btn-retry-companies">Retry</button>
         </div>
       `;
+      document.getElementById('btn-retry-companies')?.addEventListener('click', loadDirectory);
     }
   }
 
@@ -128,7 +130,7 @@
     if (!company) return;
     if (DOM.title) DOM.title.textContent = company.name;
     if (DOM.subtitle) {
-      DOM.subtitle.textContent = `${company.openRoles} active role${company.openRoles === 1 ? '' : 's'} derived from current job listings.`;
+      DOM.subtitle.textContent = `${company.openRoles} active role${company.openRoles === 1 ? '' : 's'} across current listings.`;
     }
 
     const savedIds = S.getSavedJobIds();
@@ -137,16 +139,16 @@
     DOM.root.innerHTML = `
       <section class="profile-panel company-hero-card">
         <div class="company-identity-lg">
-          <div class="company-avatar-lg" style="background:${S.escapeHtml(company.color)}14; color:${S.escapeHtml(company.color)}; border-color:${S.escapeHtml(company.color)}30;">
+          <div class="company-avatar-lg" style="${S.getCompanyAvatarStyle(company.color)}" aria-hidden="true">
             ${S.escapeHtml(company.logoText)}
           </div>
           <div>
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <h2 style="margin:0; font-size:1.35rem;">${S.escapeHtml(company.name)}</h2>
+            <div class="company-hero-title-row">
+              <h2 class="company-hero-name">Company Overview</h2>
               ${company.verifiedCompany ? '<span class="badge-inline-status verified">Verified Company</span>' : ''}
             </div>
-            <p style="margin:6px 0 0; font-size:0.92rem; color:var(--color-text-secondary);">
-              Extended company bio is not stored separately in the job database; details below reflect active listings.
+            <p class="company-hero-summary">
+              Active roles, locations, and benefits compiled from current Employura listings for ${S.escapeHtml(company.name)}.
             </p>
           </div>
         </div>
@@ -173,14 +175,14 @@
 
       ${(company.perks && company.perks.length > 0) ? `
         <section class="profile-panel">
-          <h3 class="profile-panel-title" style="margin-bottom:10px;">Benefits &amp; Perks Listed Across Roles</h3>
-          <ul class="drawer-bullets-list" style="margin-bottom:0;">
+          <h3 class="profile-panel-title company-perks-title">Benefits &amp; Perks Listed Across Roles</h3>
+          <ul class="drawer-bullets-list company-perks-list">
             ${company.perks.slice(0, 8).map(p => `<li>${S.escapeHtml(p)}</li>`).join('')}
           </ul>
         </section>
       ` : ''}
 
-      <h3 style="margin:0 0 12px;">Open Roles at ${S.escapeHtml(company.name)}</h3>
+      <h3 class="company-section-heading">Open Roles at ${S.escapeHtml(company.name)}</h3>
       <div class="live-jobs-list" id="company-jobs-list"></div>
     `;
 
@@ -189,7 +191,16 @@
       const isSaved = savedIds.has(job.id);
       const isApplied = appliedIds.has(job.id);
       const expired = S.isJobExpired(job);
+      const freshness = S.getJobFreshness(job);
       const salaryText = S.formatSalaryBand(job.salaryMin, job.salaryMax);
+      const workModel = job.workModel || 'Flexible';
+      const workModelClass = workModel.toLowerCase().includes('remote')
+        ? 'remote'
+        : (workModel.toLowerCase().includes('hybrid') ? 'hybrid' : '');
+
+      const skills = Array.isArray(job.skills) ? job.skills : [];
+      const shownSkills = skills.slice(0, 4);
+      const extraSkills = Math.max(0, skills.length - 4);
 
       const card = document.createElement('article');
       card.className = `live-job-card ${expired ? 'is-expired' : ''}`;
@@ -200,25 +211,37 @@
               <button type="button" class="card-title-btn" data-action="details">${S.escapeHtml(job.title)}</button>
             </h4>
             <div class="card-company-line">
-              <span>${S.escapeHtml(job.location)}</span>
-              <span class="work-model-badge">${S.escapeHtml(job.workModel || 'Flexible')}</span>
+              ${!expired && freshness.isFresh ? `<span class="badge-inline-status new-role">${S.escapeHtml(freshness.badge)}</span>` : ''}
               ${expired ? '<span class="badge-inline-status expired">Expired</span>' : ''}
               ${isApplied ? '<span class="badge-inline-status applied">Applied</span>' : ''}
             </div>
           </div>
           <div class="card-right-cluster">
             <span class="card-salary-value">${S.escapeHtml(salaryText)}</span>
-            <button type="button" class="btn-card-bookmark ${isSaved ? 'bookmarked' : ''}" data-action="save" aria-pressed="${isSaved}" aria-label="Save ${S.escapeHtml(job.title)}">
+            <button type="button" class="btn-card-bookmark ${isSaved ? 'bookmarked' : ''}" data-action="save" aria-pressed="${isSaved}" aria-label="${isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}">
               <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                 <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
               </svg>
             </button>
           </div>
         </div>
+
+        <div class="card-meta-strip">
+          <span class="card-meta-item">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            ${S.escapeHtml(job.location)}
+          </span>
+          <span class="work-model-badge ${workModelClass}">${S.escapeHtml(workModel)}</span>
+          <span class="card-meta-item">${S.escapeHtml(job.jobType || 'Full-Time')}</span>
+          ${job.experience ? `<span class="card-meta-item">${S.escapeHtml(job.experience)}</span>` : ''}
+          <span class="card-meta-item">${S.escapeHtml(freshness.label)}</span>
+        </div>
+
         <p class="card-role-snippet">${S.escapeHtml(job.description || '')}</p>
         <div class="card-footer-row">
           <div class="card-skills-row">
-            ${(job.skills || []).slice(0, 4).map(s => `<span class="skill-tag">${S.escapeHtml(s)}</span>`).join('')}
+            ${shownSkills.map(s => `<span class="skill-tag">${S.escapeHtml(s)}</span>`).join('')}
+            ${extraSkills > 0 ? `<span class="skill-tag skill-tag-count">+${extraSkills}</span>` : ''}
           </div>
           <div class="card-action-btns">
             <button type="button" class="btn-card-details" data-action="details">View details</button>
@@ -237,6 +260,7 @@
           try {
             const savedNow = await S.toggleSavedJob(job.id);
             if (savedNow === null) return;
+            S.showToast(savedNow ? 'Saved to your saved jobs' : 'Removed from saved jobs', savedNow ? 'success' : 'info');
             renderCompanyProfile(activeCompanyData);
           } catch (err) {
             S.showToast(err.message, 'info');

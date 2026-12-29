@@ -1,6 +1,7 @@
 /**
  * Pre-paint authentication guard for protected Employura pages.
- * Redirects unauthenticated visitors to the sign-in page before rendering content.
+ * Redirects unauthenticated visitors to the sign-in page before rendering content,
+ * and marks authenticated sessions pre-paint to avoid header Sign-In flicker.
  */
 (function (window, document) {
   'use strict';
@@ -37,5 +38,7 @@
   if (!readToken()) {
     document.documentElement.classList.add('auth-redirecting');
     window.location.replace(getLoginUrl());
+  } else {
+    document.documentElement.classList.add('has-auth-session');
   }
 })(window, document);

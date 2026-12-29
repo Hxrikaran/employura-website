@@ -1,6 +1,6 @@
 /* ==========================================================================
    EMPLOYURA BASE STYLESHEET
-   Clean reset, typography, focus accessibility, and shared utility styles.
+   Reset, typography hierarchy, focus states, file inputs, and container rules.
    ========================================================================== */
 
 *, *::before, *::after {
@@ -8,7 +8,7 @@
 }
 
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: 84px;
   scroll-behavior: smooth;
 }
 
@@ -20,11 +20,11 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--color-canvas);
   color: var(--color-text-body);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -43,12 +43,17 @@ main.page-main {
 
 /* ── TYPOGRAPHY HIERARCHY ── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   color: var(--color-text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.24;
   margin-top: 0;
+}
+
+h1 {
+  font-weight: 800;
+  line-height: 1.18;
 }
 
 p {
@@ -57,6 +62,22 @@ p {
 
 a {
   color: var(--color-navy);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-navy-light);
+}
+
+/* ── SHARED INTERACTIVE FEEDBACK ── */
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
 }
 
 /* ── ACCESSIBLE FOCUS STATES & SKIP LINK ── */
@@ -78,7 +99,7 @@ a {
   padding: 10px 16px;
   border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   text-decoration: none;
   box-shadow: var(--shadow-dropdown);
 }
@@ -102,21 +123,51 @@ a {
 /* ── LAYOUT CONTAINER ── */
 .platform-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--space-lg);
 }
 
 @media (max-width: 640px) {
   .platform-container {
-    padding: 0 16px;
+    padding: 0 var(--space-md);
   }
 }
 
 @media (max-width: 360px) {
   .platform-container {
-    padding: 0 12px;
+    padding: 0 var(--space-sm);
   }
+}
+
+/* ── CLEAN FILE INPUT CONTROLS ── */
+input[type="file"].modal-form-input {
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+input[type="file"].modal-form-input::file-selector-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  margin-right: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+input[type="file"].modal-form-input::file-selector-button:hover {
+  background: var(--color-surface-active);
+  border-color: var(--color-border-hover);
 }
 
 /* ── SVG ICON BASELINE ── */
@@ -163,5 +214,6 @@ a {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transform: none !important;
   }
 }
