@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 124" fill="none">
+  <defs>
+    <clipPath id="welcome-avatar-clip">
+      <circle cx="54" cy="64" r="30.5"/>
+    </clipPath>
+  </defs>
+
+  <!-- Subtle warm light-gray frame -->
+  <rect x="4" y="6" width="212" height="112" rx="16" fill="#F1F1EE" stroke="#E1E0DA" stroke-width="1.5"/>
+
+  <!-- Calm atmospheric accents -->
+  <circle cx="176" cy="36" r="24" fill="#ECF5F3"/>
+  <circle cx="48" cy="84" r="24" fill="#EEF3F8"/>
+
+  <!-- Friendly editorial candidate portrait -->
+  <circle cx="54" cy="64" r="31.5" fill="#FFFFFF" stroke="#C9D6E6" stroke-width="1.5"/>
+  <g clip-path="url(#welcome-avatar-clip)">
+    <!-- Shoulders / blazer -->
+    <path d="M26 98 C28 78 40 72 54 72 C68 72 80 78 82 98 Z" fill="#122C51"/>
+    <!-- Shirt & teal collar accent -->
+    <path d="M46 72 L54 83 L62 72 Z" fill="#FFFFFF"/>
+    <path d="M51 79 L54 85 L57 79 Z" fill="#18544C"/>
+    <!-- Neck -->
+    <rect x="48" y="62" width="12" height="13" rx="5" fill="#DFB591"/>
+    <!-- Head -->
+    <circle cx="54" cy="52" r="14" fill="#E8C4A4"/>
+    <!-- Hair -->
+    <path d="M40 50 C40 40 46 36 54 36 C62 36 68 41 68 49 C64 46 60 44 54 44 C48 44 43 46 40 50 Z" fill="#1B2E4B"/>
+    <!-- Calm eyes & subtle smile -->
+    <circle cx="49" cy="52" r="1.4" fill="#111827"/>
+    <circle cx="59" cy="52" r="1.4" fill="#111827"/>
+    <path d="M49.5 57.5 C51.5 59.5 56.5 59.5 58.5 57.5" stroke="#8C5A3C" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Teal ready badge on portrait -->
+  <circle cx="77" cy="87" r="9" fill="#18544C" stroke="#F1F1EE" stroke-width="2"/>
+  <path d="M73.5 87 L76 89.5 L81 84.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Soft depth offset behind offer preview card -->
+  <rect x="100" y="25" width="102" height="78" rx="10" fill="#E5E4DE"/>
+
+  <!-- Minimalist role & compensation card -->
+  <rect x="97" y="22" width="102" height="78" rx="10" fill="#FFFFFF" stroke="#D7D6CF" stroke-width="1.5"/>
+
+  <!-- Role icon + heading bars -->
+  <rect x="107" y="32" width="18" height="18" rx="5" fill="#ECF5F3" stroke="#B4D7D1" stroke-width="1"/>
+  <rect x="112" y="37" width="8" height="8" rx="2" fill="#18544C"/>
+  <rect x="131" y="34" width="54" height="6" rx="3" fill="#122C51"/>
+  <rect x="131" y="44" width="36" height="4.5" rx="2.25" fill="#7D8796"/>
+
+  <!-- Transparent salary highlight pill + bookmark -->
+  <rect x="107" y="58" width="60" height="16" rx="8" fill="#ECF5F3" stroke="#B4D7D1" stroke-width="1"/>
+  <circle cx="116" cy="66" r="3.5" fill="#18544C"/>
+  <rect x="123" y="64" width="34" height="4" rx="2" fill="#18544C"/>
+  <path d="M180 59 H188 V72 L184 69 L180 72 Z" fill="#EEF3F8" stroke="#122C51" stroke-width="1.4" stroke-linejoin="round"/>
+
+  <!-- 3-step application tracking bar -->
+  <line x1="114" y1="87" x2="180" y2="87" stroke="#D3E2DF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="114" y1="87" x2="147" y2="87" stroke="#18544C" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="114" cy="87" r="3.5" fill="#18544C"/>
+  <circle cx="147" cy="87" r="3.5" fill="#18544C"/>
+  <circle cx="180" cy="87" r="4" fill="#FFFFFF" stroke="#122C51" stroke-width="2"/>
+
+  <!-- Subtle gold brand spark echoing Employura favicon -->
+  <path d="M22 20 L23.5 24 L27.5 25.5 L23.5 27 L22 31 L20.5 27 L16.5 25.5 L20.5 24 Z" fill="#D7A22E"/>
+</svg>

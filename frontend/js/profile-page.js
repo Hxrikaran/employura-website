@@ -215,12 +215,18 @@
         <button type="button" class="btn-card-details" id="btn-clear-resume">Remove</button>
       </div>
     `;
-    document.getElementById('btn-clear-resume')?.addEventListener('click', async () => {
+    document.getElementById('btn-clear-resume')?.addEventListener('click', async (e) => {
+      const clearBtn = e.currentTarget;
+      if (clearBtn.disabled) return;
+      clearBtn.disabled = true;
+      clearBtn.textContent = 'Removing...';
       try {
         profile.resume = { fileName: '', fileSize: '', updatedAt: '', url: '' };
         document.getElementById('prof-resume-url').value = '';
         await saveProfileToServer('Resume removed');
       } catch (err) {
+        clearBtn.disabled = false;
+        clearBtn.textContent = 'Remove';
         S.showToast(err.message, 'info');
       }
     });
@@ -345,11 +351,13 @@
 
     document.getElementById('profile-skills-list')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-idx]');
-      if (!btn || !profile) return;
+      if (!btn || !profile || btn.disabled) return;
+      btn.disabled = true;
       profile.skills.splice(Number(btn.dataset.idx), 1);
       try {
         await saveProfileToServer('Skill removed');
       } catch (err) {
+        btn.disabled = false;
         S.showToast(err.message, 'info');
       }
     });
@@ -395,11 +403,15 @@
 
     document.getElementById('profile-experience-list')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-remove-exp]');
-      if (!btn || !profile) return;
+      if (!btn || !profile || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Removing...';
       profile.experience.splice(Number(btn.dataset.removeExp), 1);
       try {
         await saveProfileToServer('Experience entry removed');
       } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Remove';
         S.showToast(err.message, 'info');
       }
     });
@@ -444,11 +456,15 @@
 
     document.getElementById('profile-education-list')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-remove-edu]');
-      if (!btn || !profile) return;
+      if (!btn || !profile || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Removing...';
       profile.education.splice(Number(btn.dataset.removeEdu), 1);
       try {
         await saveProfileToServer('Education entry removed');
       } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Remove';
         S.showToast(err.message, 'info');
       }
     });

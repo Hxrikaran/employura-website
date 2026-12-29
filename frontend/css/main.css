@@ -76,7 +76,10 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:not(:disabled):active {
+button:not(:disabled):active,
+.btn-primary-action:active,
+.btn-secondary-action:active,
+.btn-empty-reset:active {
   transform: translateY(1px);
 }
 

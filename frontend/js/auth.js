@@ -178,17 +178,17 @@
     document.title = isReg ? 'Create Account — Employura' : 'Sign In — Employura';
 
     if (DOM.introKicker) {
-      DOM.introKicker.textContent = isReg ? 'Get Started' : 'Candidate Access';
+      DOM.introKicker.textContent = isReg ? 'Get Started' : 'Employura for Job Seekers';
     }
     if (DOM.introTitle) {
       DOM.introTitle.textContent = isReg
-        ? 'Start your search with upfront salary clarity'
-        : 'Verified roles with transparent compensation';
+        ? 'Create your profile and apply with clarity.'
+        : 'Find open roles with clear pay from the start.';
     }
     if (DOM.introCopy) {
       DOM.introCopy.textContent = isReg
-        ? 'Create an Employura account to browse verified openings, save roles across devices, and track every application—or post roles for your team.'
-        : 'Sign in to search live job openings, save roles across devices, manage your candidate profile, and track every application stage.';
+        ? 'Save roles you like, keep your skills ready, and track every stage from submission to offer.'
+        : 'Search live openings, compare salaries in your currency, and follow every application in one place.';
     }
     if (DOM.nameGroup) DOM.nameGroup.style.display = isReg ? 'flex' : 'none';
     if (DOM.cardTitle) DOM.cardTitle.textContent = isReg ? 'Welcome to Employura' : 'Welcome back';
@@ -220,8 +220,10 @@
 
   function setFieldError(inputEl, errEl, msg, baseDescribedBy = '') {
     if (!inputEl || !errEl) return;
+    const wrapper = typeof inputEl.closest === 'function' ? inputEl.closest('.auth-input-wrapper--password') : null;
     if (msg) {
       inputEl.classList.add('has-error');
+      wrapper?.classList.add('has-error');
       inputEl.setAttribute('aria-invalid', 'true');
       errEl.textContent = msg;
       errEl.classList.add('show');
@@ -229,6 +231,7 @@
       if (ids) inputEl.setAttribute('aria-describedby', ids);
     } else {
       inputEl.classList.remove('has-error');
+      wrapper?.classList.remove('has-error');
       inputEl.removeAttribute('aria-invalid');
       errEl.textContent = '';
       errEl.classList.remove('show');

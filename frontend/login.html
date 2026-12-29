@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/design-tokens.css?v=20261229">
   <link rel="stylesheet" href="css/main.css?v=20261229">
   <link rel="stylesheet" href="css/live-platform.css?v=20261229">
-  <link rel="stylesheet" href="css/auth.css?v=20261229">
+  <link rel="stylesheet" href="css/auth.css?v=20261229c">
 </head>
 <body class="auth-page-body">
 
@@ -38,29 +38,58 @@
   <main id="main-content" class="auth-stage-container">
     <div class="auth-layout-shell">
       <section class="auth-intro-panel" aria-label="About Employura">
-        <span class="auth-kicker" id="auth-intro-kicker">Candidate Access</span>
-        <h1 class="auth-intro-title" id="auth-intro-title">Verified roles with transparent compensation</h1>
+        <div class="auth-intro-top">
+          <div class="auth-intro-visual" aria-hidden="true">
+            <img src="assets/welcome-illustration.svg" alt="" width="220" height="124" />
+          </div>
+          <div class="auth-intro-heading-group">
+            <span class="auth-kicker">
+              <span class="auth-kicker-dot" aria-hidden="true"></span>
+              <span id="auth-intro-kicker">Employura for Job Seekers</span>
+            </span>
+            <h1 class="auth-intro-title" id="auth-intro-title">Find open roles with clear pay from the start.</h1>
+          </div>
+        </div>
         <p class="auth-intro-copy" id="auth-intro-copy">
-          Sign in to search live job openings, save roles across devices, manage your candidate profile, and track every application stage.
+          Search live openings, compare salaries in your currency, and follow every application in one place.
         </p>
         <ul class="auth-highlights-list">
           <li>
-            <span class="auth-highlight-check" aria-hidden="true">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span class="auth-highlight-icon" aria-hidden="true">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                <path d="M6 12h.01M18 12h.01"></path>
+              </svg>
             </span>
-            <span>Upfront salary bands with live currency conversion</span>
+            <div class="auth-benefit-text">
+              <span class="auth-benefit-title">Transparent pay ranges</span>
+              <span class="auth-benefit-desc">See real salary bands converted to your local currency.</span>
+            </div>
           </li>
           <li>
-            <span class="auth-highlight-check" aria-hidden="true">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span class="auth-highlight-icon" aria-hidden="true">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                <path d="m9 14 2 2 4-4"></path>
+              </svg>
             </span>
-            <span>Direct application status tracking from submission to offer</span>
+            <div class="auth-benefit-text">
+              <span class="auth-benefit-title">Live application tracking</span>
+              <span class="auth-benefit-desc">Follow where every submission stands through final offer.</span>
+            </div>
           </li>
           <li>
-            <span class="auth-highlight-check" aria-hidden="true">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span class="auth-highlight-icon" aria-hidden="true">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
             </span>
-            <span>Saved roles and profile skills persisted to your account</span>
+            <div class="auth-benefit-text">
+              <span class="auth-benefit-title">Saved roles &amp; profile</span>
+              <span class="auth-benefit-desc">Keep bookmarked jobs and skills ready across devices.</span>
+            </div>
           </li>
         </ul>
       </section>
@@ -91,7 +120,7 @@
 
           <div class="auth-form-group">
             <label class="auth-label" for="login-email">Email address</label>
-            <input type="email" id="login-email" class="auth-input-control" placeholder="you@example.com" autocomplete="email" required />
+            <input type="email" id="login-email" class="auth-input-control" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" required />
             <span class="auth-field-error" id="email-error" role="alert"></span>
           </div>
 
@@ -100,7 +129,7 @@
               <label class="auth-label" for="login-password">Password</label>
               <button type="button" class="auth-forgot-link" id="link-forgot-password">Forgot password?</button>
             </div>
-            <div class="auth-input-wrapper">
+            <div class="auth-input-wrapper auth-input-wrapper--password" id="password-input-wrapper">
               <input type="password" id="login-password" class="auth-input-control auth-input-password" placeholder="Enter your password" autocomplete="current-password" required />
               <button type="button" class="btn-toggle-password" id="btn-toggle-password" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
@@ -141,7 +170,7 @@
       <form id="forgot-password-form" novalidate>
         <div class="auth-form-group">
           <label class="auth-label" for="forgot-email-input">Email address</label>
-          <input type="email" id="forgot-email-input" class="auth-input-control" placeholder="you@example.com" autocomplete="email" required />
+          <input type="email" id="forgot-email-input" class="auth-input-control" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" required />
           <span class="auth-field-error" id="forgot-email-error" role="alert"></span>
         </div>
         <button type="submit" class="btn-auth-submit" id="btn-forgot-submit">

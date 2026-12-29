@@ -172,7 +172,7 @@
       const extraSkills = Math.max(0, skills.length - 4);
 
       const card = document.createElement('article');
-      card.className = `live-job-card ${expired ? 'is-expired' : ''}`;
+      card.className = `live-job-card saved-job-card ${expired ? 'is-expired' : ''}`;
       card.innerHTML = `
         <div class="card-top-row">
           <div class="card-identity">
@@ -233,6 +233,9 @@
         const action = btn ? btn.dataset.action : 'details';
         if (action === 'remove') {
           e.stopPropagation();
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = 'Removing...';
           try {
             await S.apiRequest(`/api/saved-jobs/${encodeURIComponent(job.id)}`, { method: 'DELETE' });
             await S.hydrateAuthenticatedState();
@@ -240,6 +243,8 @@
             render();
             S.showToast(`Removed ${S.escapeHtml(job.title)} from saved jobs`, 'info');
           } catch (err) {
+            btn.disabled = false;
+            btn.textContent = 'Remove';
             S.showToast(err.message, 'info');
           }
           return;

@@ -73,8 +73,10 @@
     recentlyViewedShelf: document.getElementById('recently-viewed-shelf'),
 
     filtersSidebar: document.getElementById('filters-sidebar'),
+    filtersBackdrop: document.getElementById('filters-backdrop'),
     mobileFiltersBtn: document.getElementById('btn-mobile-filters'),
     closeFiltersMobileBtn: document.getElementById('btn-close-filters-mobile'),
+    applyFiltersMobileBtn: document.getElementById('btn-apply-filters-mobile'),
     mobileFilterCount: document.getElementById('mobile-filter-count'),
 
     refreshFeedBtn: document.getElementById('btn-refresh-feed'),
@@ -844,6 +846,9 @@
   }
 
   function updateCounters(shown, totalActive) {
+    if (DOM.applyFiltersMobileBtn) {
+      DOM.applyFiltersMobileBtn.textContent = `Show ${shown} matching role${shown === 1 ? '' : 's'}`;
+    }
     if (!DOM.jobCountBadge) return;
     if (shown === totalActive) {
       DOM.jobCountBadge.textContent = `${totalActive} open role${totalActive === 1 ? '' : 's'}`;
@@ -1077,18 +1082,49 @@
       applyFiltersFromAPI();
     });
 
-    DOM.mobileFiltersBtn?.addEventListener('click', () => {
-      const open = DOM.filtersSidebar.classList.toggle('mobile-open');
-      DOM.mobileFiltersBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    function openMobileFilters() {
+      if (!DOM.filtersSidebar) return;
+      DOM.filtersSidebar.classList.add('mobile-open');
+      DOM.filtersBackdrop?.classList.add('active');
+      DOM.mobileFiltersBtn?.setAttribute('aria-expanded', 'true');
       const labelEl = document.getElementById('mobile-filters-btn-label');
-      if (labelEl) labelEl.textContent = open ? 'Hide Filters' : 'Filters';
-    });
-    DOM.closeFiltersMobileBtn?.addEventListener('click', () => {
+      if (labelEl) labelEl.textContent = 'Hide Filters';
+      document.body.style.overflow = 'hidden';
+      DOM.closeFiltersMobileBtn?.focus();
+    }
+
+    function closeMobileFilters(restoreFocus = true) {
+      if (!DOM.filtersSidebar || !DOM.filtersSidebar.classList.contains('mobile-open')) return;
       DOM.filtersSidebar.classList.remove('mobile-open');
+      DOM.filtersBackdrop?.classList.remove('active');
       DOM.mobileFiltersBtn?.setAttribute('aria-expanded', 'false');
       const labelEl = document.getElementById('mobile-filters-btn-label');
       if (labelEl) labelEl.textContent = 'Filters';
-      DOM.mobileFiltersBtn?.focus();
+      document.body.style.overflow = '';
+      if (restoreFocus) DOM.mobileFiltersBtn?.focus();
+    }
+
+    DOM.mobileFiltersBtn?.addEventListener('click', () => {
+      if (DOM.filtersSidebar?.classList.contains('mobile-open')) {
+        closeMobileFilters(true);
+      } else {
+        openMobileFilters();
+      }
+    });
+    DOM.closeFiltersMobileBtn?.addEventListener('click', () => closeMobileFilters(true));
+    DOM.applyFiltersMobileBtn?.addEventListener('click', () => closeMobileFilters(true));
+    DOM.filtersBackdrop?.addEventListener('click', () => closeMobileFilters(true));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && DOM.filtersSidebar?.classList.contains('mobile-open')) {
+        closeMobileFilters(true);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1024 && DOM.filtersSidebar?.classList.contains('mobile-open')) {
+        closeMobileFilters(false);
+      }
     });
 
     document.getElementById('btn-sidebar-reset')?.addEventListener('click', resetAllFilters);

@@ -244,7 +244,10 @@
 
       card.innerHTML = `
         <div class="application-main">
-          <h2 class="application-role">${S.escapeHtml(app.role)}</h2>
+          <div class="application-header-row">
+            <h2 class="application-role">${S.escapeHtml(app.role)}</h2>
+            <span class="app-status-badge ${badgeClass}">${S.escapeHtml(app.status)}</span>
+          </div>
           <div class="application-meta">
             <a href="${S.getCompanyProfileUrl(app.company)}" class="card-company-link">${S.escapeHtml(app.company)}</a>
             ${app.location ? `<span>${S.escapeHtml(app.location)}</span>` : ''}
@@ -256,7 +259,6 @@
         </div>
 
         <div class="application-actions">
-          <span class="app-status-badge ${badgeClass}">${S.escapeHtml(app.status)}</span>
           ${app.jobId ? `<button type="button" class="btn-card-details" data-action="view-job">View Role</button>` : ''}
           <button type="button" class="btn-danger-outline" data-action="withdraw">Withdraw</button>
         </div>
@@ -264,12 +266,19 @@
         ${buildTimelineHtml(app.status)}
       `;
 
-      card.querySelector('[data-action="view-job"]')?.addEventListener('click', async () => {
+      card.querySelector('[data-action="view-job"]')?.addEventListener('click', async (e) => {
+        const viewBtn = e.currentTarget;
+        if (viewBtn.disabled) return;
+        viewBtn.disabled = true;
+        viewBtn.textContent = 'Opening...';
         try {
           const job = await S.fetchJobById(app.jobId);
           S.openJobDrawer(job, { onApplied: () => loadApplications() });
         } catch (err) {
           S.showToast(err.message || 'Job listing is no longer available', 'info');
+        } finally {
+          viewBtn.disabled = false;
+          viewBtn.textContent = 'View Role';
         }
       });
 

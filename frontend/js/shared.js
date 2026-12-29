@@ -377,7 +377,7 @@
 
   function updateSavedBadges() {
     const count = userState.savedJobIds.size;
-    const badges = document.querySelectorAll('#saved-count-badge, #mobile-saved-count-badge');
+    const badges = document.querySelectorAll('#saved-count-badge, #mobile-saved-count-badge, #bottom-saved-count-badge');
     badges.forEach(badge => {
       badge.textContent = String(count);
       badge.style.display = count > 0 ? 'inline-flex' : 'none';
@@ -618,23 +618,36 @@
     const mobileSignOut = document.getElementById('mobile-btn-signout');
     const mobileUserBanner = document.getElementById('mobile-user-banner');
     const mobileUserName = document.getElementById('mobile-user-name');
+    const mobileLocationRow = document.getElementById('mobile-location-row');
+    const mobilePostBtn = document.getElementById('mobile-btn-nav-post');
+    const mobileNavActions = document.getElementById('mobile-nav-actions');
 
     if (user) {
+      const accountRole = String(user.role || user.accountType || '').trim().toLowerCase();
+      const isCandidateOnly = accountRole === 'candidate' || accountRole === 'job_seeker' || accountRole === 'jobseeker';
+      const canPostRole = !isCandidateOnly;
+
       if (signInBtn) signInBtn.style.display = 'none';
       if (userChip) {
         userChip.style.display = 'inline-flex';
         if (userName) userName.textContent = user.name || 'Account';
       }
-      if (mobileSignIn) mobileSignIn.style.display = 'none';
-      if (mobileSignOut) mobileSignOut.style.display = 'inline-flex';
+      if (mobileLocationRow) mobileLocationRow.style.display = 'flex';
       if (mobileUserBanner) mobileUserBanner.style.display = 'flex';
       if (mobileUserName) mobileUserName.textContent = user.name || user.email || 'Account';
+      if (mobileSignIn) mobileSignIn.style.display = 'none';
+      if (mobileSignOut) mobileSignOut.style.display = 'inline-flex';
+      if (mobilePostBtn) mobilePostBtn.style.display = canPostRole ? 'inline-flex' : 'none';
+      if (mobileNavActions) mobileNavActions.style.display = canPostRole ? 'flex' : 'none';
     } else {
       if (signInBtn) signInBtn.style.display = 'inline-flex';
       if (userChip) userChip.style.display = 'none';
+      if (mobileLocationRow) mobileLocationRow.style.display = 'none';
+      if (mobileUserBanner) mobileUserBanner.style.display = 'none';
       if (mobileSignIn) mobileSignIn.style.display = 'inline-flex';
       if (mobileSignOut) mobileSignOut.style.display = 'none';
-      if (mobileUserBanner) mobileUserBanner.style.display = 'none';
+      if (mobilePostBtn) mobilePostBtn.style.display = 'none';
+      if (mobileNavActions) mobileNavActions.style.display = 'flex';
     }
   }
 
@@ -1169,13 +1182,13 @@
 
           <div class="modal-form-group">
             <label class="modal-form-label" for="apply-email">Email Address <span aria-hidden="true">*</span></label>
-            <input type="email" id="apply-email" class="modal-form-input" value="${escapeHtml(prefillEmail)}" placeholder="you@example.com" autocomplete="email" aria-describedby="apply-email-err" required />
+            <input type="email" id="apply-email" class="modal-form-input" value="${escapeHtml(prefillEmail)}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" aria-describedby="apply-email-err" required />
             <span class="field-error-text" id="apply-email-err" role="alert"></span>
           </div>
 
           <div class="modal-form-group">
             <label class="modal-form-label" for="apply-portfolio">Portfolio or LinkedIn URL (optional)</label>
-            <input type="url" id="apply-portfolio" class="modal-form-input" value="${escapeHtml(prefillPortfolio)}" placeholder="https://linkedin.com/in/your-profile" aria-describedby="apply-portfolio-err" />
+            <input type="url" id="apply-portfolio" class="modal-form-input" value="${escapeHtml(prefillPortfolio)}" placeholder="https://linkedin.com/in/your-profile" inputmode="url" aria-describedby="apply-portfolio-err" />
             <span class="field-error-text" id="apply-portfolio-err" role="alert"></span>
           </div>
 
@@ -1390,12 +1403,12 @@
           <div class="modal-form-grid-2col">
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-sal-min">Min Base Pay (USD) *</label>
-              <input type="number" id="post-sal-min" class="modal-form-input" placeholder="e.g. 160000" min="0" aria-describedby="post-sal-min-err" required />
+              <input type="number" id="post-sal-min" class="modal-form-input" placeholder="e.g. 160000" min="0" inputmode="numeric" aria-describedby="post-sal-min-err" required />
               <span class="field-error-text" id="post-sal-min-err" role="alert"></span>
             </div>
             <div class="modal-form-group">
               <label class="modal-form-label" for="post-sal-max">Max Base Pay (USD) *</label>
-              <input type="number" id="post-sal-max" class="modal-form-input" placeholder="e.g. 210000" min="0" aria-describedby="post-salary-err" required />
+              <input type="number" id="post-sal-max" class="modal-form-input" placeholder="e.g. 210000" min="0" inputmode="numeric" aria-describedby="post-salary-err" required />
               <span class="field-error-text" id="post-salary-err" role="alert"></span>
             </div>
           </div>
@@ -1692,6 +1705,13 @@
         }
       });
 
+      mobilePanel.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobilePanel.classList.remove('open');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
       document.addEventListener('click', (e) => {
         if (mobilePanel.classList.contains('open') && !mobilePanel.contains(e.target) && !mobileToggle.contains(e.target)) {
           mobilePanel.classList.remove('open');
@@ -1700,7 +1720,7 @@
       });
 
       window.addEventListener('resize', () => {
-        if (window.innerWidth > 1080 && mobilePanel.classList.contains('open')) {
+        if (window.innerWidth >= 768 && mobilePanel.classList.contains('open')) {
           mobilePanel.classList.remove('open');
           mobileToggle.setAttribute('aria-expanded', 'false');
         }
