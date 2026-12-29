@@ -638,7 +638,7 @@ html.has-auth-session #nav-user-chip {
   }
 
   body.live-platform-body {
-    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
@@ -2557,6 +2557,8 @@ button.skill-tag:hover {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .modal-form-label {
@@ -2975,6 +2977,12 @@ button.skill-tag:hover {
   align-items: start;
 }
 
+.profile-grid > *,
+.profile-sections-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .profile-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -2982,6 +2990,9 @@ button.skill-tag:hover {
   padding: 22px;
   margin-bottom: 18px;
   box-shadow: var(--shadow-subtle);
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-top: 84px;
 }
 
 .profile-panel-header {
@@ -2998,6 +3009,7 @@ button.skill-tag:hover {
   font-size: 1.08rem;
   font-weight: 700;
   margin: 0;
+  scroll-margin-top: 84px;
 }
 
 .profile-subform {
@@ -3020,6 +3032,8 @@ button.skill-tag:hover {
   top: 84px;
   max-height: calc(100vh - 104px);
   overflow-y: auto;
+  min-width: 0;
+  max-width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -3031,6 +3045,8 @@ button.skill-tag:hover {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
@@ -3043,6 +3059,7 @@ button.skill-tag:hover {
 
 .completion-track {
   width: 100%;
+  max-width: 100%;
   height: 8px;
   background: var(--color-surface-subtle);
   border-radius: var(--radius-pill);
@@ -3060,6 +3077,8 @@ button.skill-tag:hover {
 .btn-completion-toggle {
   display: none;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 8px 12px;
   border-radius: var(--radius-md);
@@ -3069,10 +3088,18 @@ button.skill-tag:hover {
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
+  text-align: left;
+  white-space: normal;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
+}
+
+#completion-toggle-label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: break-word;
 }
 
 .btn-completion-toggle:hover {
@@ -3080,6 +3107,7 @@ button.skill-tag:hover {
 }
 
 .btn-completion-toggle svg {
+  flex-shrink: 0;
   transition: transform var(--transition-fast);
 }
 
@@ -3099,9 +3127,15 @@ button.skill-tag:hover {
 
 .completion-checklist li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+  min-width: 0;
   color: var(--color-text-secondary);
+}
+
+.completion-checklist li span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .completion-checklist li.done {
@@ -3111,8 +3145,18 @@ button.skill-tag:hover {
 
 .profile-form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
+}
+
+.profile-panel input[type="file"].modal-form-input {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.profile-panel input[type="file"].modal-form-input::file-selector-button {
+  max-width: 100%;
 }
 
 .profile-item-list {
@@ -3142,12 +3186,14 @@ button.skill-tag:hover {
   font-weight: 700;
   color: var(--color-text-primary);
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .profile-entry-meta {
   font-size: 0.88rem;
   color: var(--color-text-secondary);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .profile-entry-summary {
@@ -3155,6 +3201,7 @@ button.skill-tag:hover {
   color: var(--color-text-body);
   margin-top: 6px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .profile-entry-link {
@@ -3195,6 +3242,7 @@ button.skill-tag:hover {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  max-width: 100%;
   min-height: 44px;
   padding: 0 2px 0 14px;
   background: var(--color-navy-soft);
@@ -3205,7 +3253,13 @@ button.skill-tag:hover {
   font-weight: 600;
 }
 
+.profile-skill-pill span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .profile-skill-pill button {
+  flex-shrink: 0;
   background: none;
   border: none;
   color: inherit;
@@ -3236,9 +3290,29 @@ button.skill-tag:hover {
   min-width: 0;
 }
 
+@media (min-width: 901px) and (max-width: 1080px) {
+  .profile-grid {
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .completion-card {
+    top: 132px;
+    max-height: calc(100vh - 148px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1080px) {
+  .profile-panel,
+  .profile-panel-title {
+    scroll-margin-top: 132px;
+  }
+}
+
 @media (max-width: 900px) {
   .profile-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
   .completion-card {
@@ -3248,7 +3322,7 @@ button.skill-tag:hover {
   }
 
   .btn-completion-toggle {
-    display: inline-flex;
+    display: flex;
   }
 
   .completion-checklist {
@@ -3260,16 +3334,17 @@ button.skill-tag:hover {
 
   .completion-checklist.is-open {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 8px 14px;
   }
 
   .profile-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
 
-/* Mobile Section Jump Bar (Profile <= 900px) */
+/* Mobile Section Navigation Tabs (<= 900px) */
 .profile-jump-nav {
   display: none;
 }
@@ -3277,51 +3352,85 @@ button.skill-tag:hover {
 @media (max-width: 900px) {
   .profile-jump-nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    margin: -4px -16px 14px;
-    padding: 4px 16px;
-    scrollbar-width: none;
-  }
-
-  .profile-jump-nav::-webkit-scrollbar {
-    display: none;
+    margin: 0 0 16px;
+    padding: 0;
+    max-width: 100%;
   }
 
   .profile-jump-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
     padding: 8px 14px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
-    color: var(--color-text-body);
-    font-size: 0.86rem;
+    color: var(--color-navy);
+    font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    flex-shrink: 0;
-    scroll-snap-align: start;
+    flex: 0 1 auto;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   }
 
   .profile-jump-link:hover {
-    background: var(--color-navy-soft);
-    border-color: var(--color-navy-border);
-    color: var(--color-navy);
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-hover);
+  }
+
+  .profile-jump-link.active {
+    background: var(--color-teal-soft);
+    border-color: var(--color-teal-border);
+    color: var(--color-teal);
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 767px) {
+  .profile-panel,
+  .profile-panel-title {
+    scroll-margin-top: 76px;
   }
 }
 
 @media (max-width: 640px) {
+  .page-content-section {
+    padding: 18px 0 36px;
+  }
+
+  .completion-card {
+    padding: 16px;
+  }
+
+  .completion-checklist.is-open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .profile-jump-nav {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .profile-jump-link {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
   .profile-panel {
-    padding: 18px 16px;
+    padding: 16px;
+    margin-bottom: 14px;
   }
 
   .profile-panel .btn-primary-action,
   .profile-panel .btn-card-details {
     width: 100%;
+    min-height: 44px;
   }
 
   .profile-skills-list .profile-skill-pill button {
@@ -3340,6 +3449,18 @@ button.skill-tag:hover {
 
   .inline-add-row button {
     width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .completion-card,
+  .profile-panel {
+    padding: 14px 12px;
+  }
+
+  .profile-jump-link {
+    padding: 8px 11px;
+    font-size: 0.8125rem;
   }
 }
 

@@ -235,6 +235,31 @@
   function bindEvents() {
     DOM.retryBtn?.addEventListener('click', loadProfile);
 
+    const jumpLinks = Array.from(document.querySelectorAll('.profile-jump-link'));
+    const setActiveJumpTab = (targetHash) => {
+      jumpLinks.forEach((link) => {
+        const isMatch = link.getAttribute('href') === targetHash;
+        link.classList.toggle('active', isMatch);
+      });
+    };
+    jumpLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        setActiveJumpTab(link.getAttribute('href'));
+      });
+    });
+
+    if (typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function' && jumpLinks.length > 0) {
+      const sectionObserver = new window.IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const heading = entry.target.querySelector('.profile-panel-title[id]');
+            if (heading) setActiveJumpTab(`#${heading.id}`);
+          }
+        });
+      }, { rootMargin: '-22% 0px -65% 0px', threshold: 0 });
+      document.querySelectorAll('.profile-panel').forEach((panel) => sectionObserver.observe(panel));
+    }
+
     document.getElementById('btn-completion-toggle')?.addEventListener('click', () => {
       const listEl = document.getElementById('completion-checklist');
       const toggleBtn = document.getElementById('btn-completion-toggle');
